@@ -1,9 +1,9 @@
 // ============================================================================
 // CE 3100 Highway Geometric Design Toolkit
-// Aligned with CE 3100 Lecture Notes, Lab 2 Tables & Mannering & Washburn
+// Final Project: Horizontal & Vertical Curves
 // ============================================================================
 
-// --- Embedded AASHTO / CE 3100 Lab 2 Tables ---
+// --- Embedded AASHTO Tables ---
 // Table 3.1: Stopping Sight Distance (US Customary)
 const TABLE_3_1 = {
   15: { dr: 55.1, db: 21.6, calc: 76.7, design: 80 },
@@ -58,14 +58,14 @@ const TABLE_3_3 = {
   80: { ssd: 910, calc: 231.0, design: 231 }
 };
 
-// Limiting Side Friction f_s by Design Speed (Table 3.5, AASHTO 6th Ed. in Lab 2)
+// Limiting Side Friction f_s by Design Speed (Table 3.5, AASHTO 6th Ed.)
 const TABLE_FS_6TH = {
   10: 0.38, 15: 0.32, 20: 0.27, 25: 0.23, 30: 0.20, 35: 0.18,
   40: 0.16, 45: 0.15, 50: 0.14, 55: 0.13, 60: 0.12, 65: 0.11,
   70: 0.10, 75: 0.09, 80: 0.08
 };
 
-// Table 3.5 Rounded Minimum Radius R_v (ft) from CE 3100 Lab 2 Handout (AASHTO 6th Ed.)
+// Table 3.5 Rounded Minimum Radius R_v (ft)
 const TABLE_3_5_RV = {
   4: { 10: 16, 15: 42, 20: 86, 25: 154, 30: 250, 35: 371, 40: 533, 45: 711, 50: 926, 55: 1190, 60: 1500 },
   6: { 10: 15, 15: 39, 20: 81, 25: 144, 30: 231, 35: 340, 40: 485, 45: 643, 50: 833, 55: 1060, 60: 1340, 65: 1660, 70: 2040, 75: 2500, 80: 3050 },
@@ -103,7 +103,7 @@ function formatStation(feet) {
   return `${sign}${hundreds}+${remainder}`;
 }
 
-// Helper: Stopping Sight Distance Formula (CE 3100 Lecture 04 & 06)
+// Helper: Stopping Sight Distance Formula
 function computeSSDFormula(V_mph, tr, a_fps2, grade_decimal) {
   const V_fps = V_mph * (5280 / 3600);
   const dr = V_fps * tr;
@@ -170,7 +170,6 @@ function buildTableHTML(rows) {
           <th>Parameter / Step</th>
           <th>Formula &amp; Substitution</th>
           <th>Result</th>
-          <th>Source (CE 3100 / AASHTO)</th>
         </tr>
       </thead>
       <tbody>
@@ -181,7 +180,6 @@ function buildTableHTML(rows) {
         <td><strong>${r.name}</strong></td>
         <td class="formula-text">${r.formula}</td>
         <td><strong>${r.value}</strong></td>
-        <td class="citation-text">${r.source}</td>
       </tr>
     `;
   });
@@ -238,7 +236,7 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
   } else if (rMode === "custom_r") {
     if (isNaN(customR) || customR <= 0) errors.push("Specified centerline radius R must be greater than 0 ft.");
   } else if (rMode === "from_t") {
-    if (isNaN(customT) || customR <= 0) errors.push("Known tangent length T must be greater than 0 ft.");
+    if (isNaN(customT) || customT <= 0) errors.push("Known tangent length T must be greater than 0 ft.");
   }
 
   if (ssdMode === "table31") {
@@ -272,14 +270,12 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     rStepRows.push({
       name: "Inside-Lane Minimum Radius (R_v)",
       formula: `Table 3.5 lookup at V = ${V} mph, e = ${e_pct}%`,
-      value: `${Rv.toFixed(2)} ft`,
-      source: "Table 3.5 (Lab 2 Handout)"
+      value: `${Rv.toFixed(2)} ft`
     });
     rStepRows.push({
       name: "Centerline Radius (R)",
       formula: `R_v + lane_offset = ${Rv.toFixed(2)} + ${laneOffset.toFixed(2)}`,
-      value: `${R.toFixed(2)} ft`,
-      source: "Lecture 04 / Exam 1 Sol."
+      value: `${R.toFixed(2)} ft`
     });
   } else if (rMode === "formula") {
     Rv = (V * V) / (15 * (e_dec + fs));
@@ -287,14 +283,12 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     rStepRows.push({
       name: "Inside-Lane Minimum Radius (R_v)",
       formula: `V² / [15(e + f_s)] = ${V}² / [15(${e_dec.toFixed(3)} + ${fs})]`,
-      value: `${Rv.toFixed(2)} ft`,
-      source: "Eq. 3.31 / Exam 1 Makeup"
+      value: `${Rv.toFixed(2)} ft`
     });
     rStepRows.push({
       name: "Centerline Radius (R)",
       formula: `R_v + lane_offset = ${Rv.toFixed(2)} + ${laneOffset.toFixed(2)}`,
-      value: `${R.toFixed(2)} ft`,
-      source: "Lecture 04 / Exam 1 Sol."
+      value: `${R.toFixed(2)} ft`
     });
   } else if (rMode === "custom_r") {
     R = customR;
@@ -309,14 +303,12 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     rStepRows.push({
       name: "Centerline Radius (R)",
       formula: "User-specified centerline radius",
-      value: `${R.toFixed(2)} ft`,
-      source: "Given Input"
+      value: `${R.toFixed(2)} ft`
     });
     rStepRows.push({
       name: "Inside-Lane Radius (R_v)",
       formula: `R - lane_offset = ${R.toFixed(2)} - ${laneOffset.toFixed(2)}`,
-      value: `${Rv.toFixed(2)} ft (Max safe V ≈ ${maxSafeV.toFixed(1)} mph)`,
-      source: "Lecture 04"
+      value: `${Rv.toFixed(2)} ft (Max safe V ≈ ${maxSafeV.toFixed(1)} mph)`
     });
   } else if (rMode === "from_t") {
     R = customT / Math.tan(half_delta_rad);
@@ -331,18 +323,16 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     rStepRows.push({
       name: "Centerline Radius (R) from Tangent",
       formula: `T / tan(Δ/2) = ${customT.toFixed(2)} / tan(${(delta_deg / 2).toFixed(2)}°)`,
-      value: `${R.toFixed(2)} ft`,
-      source: "Lecture 04 / Spring 2026 Exam"
+      value: `${R.toFixed(2)} ft`
     });
     rStepRows.push({
       name: "Inside-Lane Radius & Max Safe Speed",
       formula: `R_v = ${Rv.toFixed(2)} ft; V_max = √[15·R_v·(e + f_s)]`,
-      value: `R_v = ${Rv.toFixed(2)} ft, V_max = ${maxSafeV.toFixed(2)} mph`,
-      source: "Eq. 3.31 / Spring 2026 Exam"
+      value: `R_v = ${Rv.toFixed(2)} ft, V_max = ${maxSafeV.toFixed(2)} mph`
     });
   }
 
-  // Step 2: Curve Geometry Elements (Lecture 04 Table)
+  // Step 2: Curve Geometry Elements
   const T = rMode === "from_t" ? customT : R * Math.tan(half_delta_rad);
   const L = R * delta_rad;
   const LC = 2 * R * Math.sin(half_delta_rad);
@@ -376,50 +366,42 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     {
       name: "Degree of Curve (D, arc def.)",
       formula: `5729.578 / R = 5729.578 / ${R.toFixed(2)}`,
-      value: `${D.toFixed(3)}°`,
-      source: "Lecture 04"
+      value: `${D.toFixed(3)}°`
     },
     {
       name: "Tangent Distance (T)",
       formula: `R · tan(Δ/2) = ${R.toFixed(2)} · tan(${(delta_deg / 2).toFixed(2)}°)`,
-      value: `${T.toFixed(2)} ft`,
-      source: "Lecture 04"
+      value: `${T.toFixed(2)} ft`
     },
     {
       name: "Length of Curve (L)",
       formula: `0.0174533 · R · Δ = (π/180)(${R.toFixed(2)})(${delta_deg}°)`,
-      value: `${L.toFixed(2)} ft`,
-      source: "Lecture 04"
+      value: `${L.toFixed(2)} ft`
     },
     {
       name: "Long Chord (LC)",
       formula: `2R · sin(Δ/2) = 2(${R.toFixed(2)}) · sin(${(delta_deg / 2).toFixed(2)}°)`,
-      value: `${LC.toFixed(2)} ft`,
-      source: "Lecture 04"
+      value: `${LC.toFixed(2)} ft`
     },
     {
       name: "Middle Ordinate (M or MO)",
       formula: `R[1 - cos(Δ/2)] = ${R.toFixed(2)}[1 - cos(${(delta_deg / 2).toFixed(2)}°)]`,
-      value: `${M.toFixed(2)} ft`,
-      source: "Lecture 04"
+      value: `${M.toFixed(2)} ft`
     },
     {
       name: "External Distance (E)",
       formula: `R[1/cos(Δ/2) - 1] = ${R.toFixed(2)}[1/cos(${(delta_deg / 2).toFixed(2)}°) - 1]`,
-      value: `${E.toFixed(2)} ft`,
-      source: "Lecture 04"
+      value: `${E.toFixed(2)} ft`
     },
     {
       name: staType === "PI" ? "PC Station" : "PI Station",
       formula: staFormula1,
-      value: staType === "PI" ? `${formatStation(pcSta)}` : `${formatStation(piSta)}`,
-      source: "Lecture 04"
+      value: staType === "PI" ? `${formatStation(pcSta)}` : `${formatStation(piSta)}`
     },
     {
       name: "PT Station",
       formula: staFormula2,
-      value: `${formatStation(ptSta)}`,
-      source: "Lecture 04"
+      value: `${formatStation(ptSta)}`
     }
   ];
 
@@ -433,8 +415,7 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     ssdRows.push({
       name: "Design Stopping Sight Distance (SSD)",
       formula: `Table 3.1 lookup at V = ${V} mph (Calc: ${row.calc} ft, Design: ${row.design} ft)`,
-      value: `${SSD.toFixed(2)} ft`,
-      source: "Table 3.1 (Lab 2 Handout)"
+      value: `${SSD.toFixed(2)} ft`
     });
   } else {
     const res = computeSSDFormula(V, tr, a, G_pct / 100);
@@ -448,20 +429,17 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     ssdRows.push({
       name: "Reaction Distance (RTD)",
       formula: `V · t_r = ${res.V_fps.toFixed(2)} ft/s × ${tr} s`,
-      value: `${res.dr.toFixed(2)} ft`,
-      source: "Lecture 04 / Eq. 3.1"
+      value: `${res.dr.toFixed(2)} ft`
     });
     ssdRows.push({
       name: "Braking Distance (BD)",
       formula: `V² / [2g(a/g + G)] = ${res.V_fps.toFixed(2)}² / [64.4(${(a / 32.2).toFixed(3)} + ${(G_pct / 100).toFixed(3)})]`,
-      value: `${res.db.toFixed(2)} ft`,
-      source: "Lecture 04 / Eq. 3.2"
+      value: `${res.db.toFixed(2)} ft`
     });
     ssdRows.push({
       name: "Calculated Stopping Sight Distance (SSD)",
       formula: `RTD + BD = ${res.dr.toFixed(2)} + ${res.db.toFixed(2)}`,
-      value: `${SSD.toFixed(2)} ft`,
-      source: "Lecture 04 / Eq. 3.3"
+      value: `${SSD.toFixed(2)} ft`
     });
   }
 
@@ -487,14 +465,12 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
   ssdRows.push({
     name: `Required Clearance from Inside-Lane Centerline (M_s) [${msCase}]`,
     formula: msFormula,
-    value: `${Ms_req.toFixed(2)} ft`,
-    source: "Lecture 04 / Exam 1 Sol."
+    value: `${Ms_req.toFixed(2)} ft`
   });
   ssdRows.push({
     name: "Required Clearance from Inside Pavement Edge",
     formula: `M_s - half_lane = ${Ms_req.toFixed(2)} - ${halfLane.toFixed(2)}`,
-    value: `${Ms_edge.toFixed(2)} ft`,
-    source: "Lecture 04 / Exam 1 Sol."
+    value: `${Ms_edge.toFixed(2)} ft`
   });
 
   if (!isNaN(msAvail)) {
@@ -505,8 +481,7 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     ssdRows.push({
       name: "Obstruction Clearance Check",
       formula: `Compare M_s,avail (${msAvail.toFixed(2)} ft) vs. M_s,req (${Ms_req.toFixed(2)} ft)`,
-      value: badge,
-      source: "Lecture 04"
+      value: badge
     });
   }
 
@@ -588,8 +563,7 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     {
       name: "Curve Type & Grade Change (A)",
       formula: `|G₂ - G₁| = |${g2}% - (${g1}%)|`,
-      value: `${A.toFixed(2)}% (${curveType})`,
-      source: "Lecture 06"
+      value: `${A.toFixed(2)}% (${curveType})`
     }
   ];
 
@@ -601,14 +575,12 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     designRows.push({
       name: `Design K-Value & SSD (${tblName})`,
       formula: `Lookup at V = ${V} mph → SSD = ${tbl.ssd} ft, K_design = ${K}`,
-      value: `K = ${K} ft/% (SSD = ${tbl.ssd} ft)`,
-      source: `${tblName} (Lab 2 Handout)`
+      value: `K = ${K} ft/% (SSD = ${tbl.ssd} ft)`
     });
     designRows.push({
       name: "Required Curve Length (L)",
       formula: `L = K · A = ${K} × ${A.toFixed(2)}`,
-      value: `${L.toFixed(2)} ft`,
-      source: "Lecture 06 / Exam 1 Sol."
+      value: `${L.toFixed(2)} ft`
     });
   } else if (mode === "formula_ssd") {
     let SSD = 0;
@@ -617,11 +589,9 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
       designRows.push({
         name: "Design Stopping Sight Distance (SSD)",
         formula: `Table 3.1 lookup at V = ${V} mph`,
-        value: `${SSD.toFixed(2)} ft`,
-        source: "Table 3.1"
+        value: `${SSD.toFixed(2)} ft`
       });
     } else {
-      // Most restrictive downgrade: if either G1 or G2 is negative, take the steepest negative grade; else 0
       const minGrade = Math.min(g1, g2, 0);
       const G_used = ssdSource === "restrictive" ? minGrade / 100 : 0;
       const ssdRes = computeSSDFormula(V, tr, a, G_used);
@@ -635,33 +605,28 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
       designRows.push({
         name: "Stopping Sight Distance (SSD)",
         formula: `V·t_r + V²/[2g(a/g + G)] with G = ${(G_used * 100).toFixed(2)}%`,
-        value: `${SSD.toFixed(2)} ft (RTD: ${ssdRes.dr.toFixed(2)}, BD: ${ssdRes.db.toFixed(2)})`,
-        source: "Lecture 06 / Exam 1 Q3"
+        value: `${SSD.toFixed(2)} ft (RTD: ${ssdRes.dr.toFixed(2)}, BD: ${ssdRes.db.toFixed(2)})`
       });
     }
 
     if (isCrest) {
-      // Crest: Eq. 3.15 (S < L) and Eq. 3.16 (S > L)
       const L_less = (A * SSD * SSD) / 2158;
       if (SSD <= L_less) {
         L = L_less;
         designRows.push({
           name: "Minimum Crest Length (L_m) [SSD < L]",
           formula: `A · SSD² / 2158 = (${A.toFixed(2)} × ${SSD.toFixed(2)}²) / 2158`,
-          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} ≥ ${SSD.toFixed(1)} ✓)`,
-          source: "Eq. 3.15 (Lecture 06)"
+          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} ≥ ${SSD.toFixed(1)} ✓)`
         });
       } else {
         L = 2 * SSD - 2158 / A;
         designRows.push({
           name: "Minimum Crest Length (L_m) [SSD > L]",
           formula: `2·SSD - 2158/A = 2(${SSD.toFixed(2)}) - 2158/${A.toFixed(2)}`,
-          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} < ${SSD.toFixed(1)} ✓)`,
-          source: "Eq. 3.16 (Lecture 06)"
+          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} < ${SSD.toFixed(1)} ✓)`
         });
       }
     } else {
-      // Sag: Eq. 3.21 (S < L) and S > L
       const denom = 400 + 3.5 * SSD;
       const L_less = (A * SSD * SSD) / denom;
       if (SSD <= L_less) {
@@ -669,16 +634,14 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
         designRows.push({
           name: "Minimum Sag Length (L_m) [SSD < L]",
           formula: `A · SSD² / (400 + 3.5·SSD) = (${A.toFixed(2)} × ${SSD.toFixed(2)}²) / (400 + 3.5×${SSD.toFixed(2)})`,
-          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} ≥ ${SSD.toFixed(1)} ✓)`,
-          source: "Eq. 3.21 (Lecture 06)"
+          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} ≥ ${SSD.toFixed(1)} ✓)`
         });
       } else {
         L = 2 * SSD - denom / A;
         designRows.push({
           name: "Minimum Sag Length (L_m) [SSD > L]",
           formula: `2·SSD - (400 + 3.5·SSD)/A = 2(${SSD.toFixed(2)}) - ${denom.toFixed(1)}/${A.toFixed(2)}`,
-          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} < ${SSD.toFixed(1)} ✓)`,
-          source: "Lecture 06"
+          value: `${L.toFixed(2)} ft (Check: ${L.toFixed(1)} < ${SSD.toFixed(1)} ✓)`
         });
       }
     }
@@ -686,8 +649,7 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     designRows.push({
       name: "Rate of Vertical Curvature (K)",
       formula: `K = L / A = ${L.toFixed(2)} / ${A.toFixed(2)}`,
-      value: `${K.toFixed(2)} ft/%`,
-      source: "Lecture 06"
+      value: `${K.toFixed(2)} ft/%`
     });
   } else if (mode === "custom_l") {
     L = customL;
@@ -695,11 +657,9 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     designRows.push({
       name: "Specified Curve Length (L) & K-Value",
       formula: `K = L / A = ${L.toFixed(2)} / ${A.toFixed(2)}`,
-      value: `L = ${L.toFixed(2)} ft, K = ${K.toFixed(2)} ft/%`,
-      source: "Lecture 06"
+      value: `L = ${L.toFixed(2)} ft, K = ${K.toFixed(2)} ft/%`
     });
   } else if (mode === "from_offset") {
-    // Y = A * x^2 / (200 * L)  =>  L = A * x^2 / (200 * Y)
     L = (A * knownX * knownX) / (200 * knownY);
     K = L / A;
     const tbl = isCrest ? TABLE_3_2 : TABLE_3_3;
@@ -711,14 +671,12 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     designRows.push({
       name: "Back-Calculated Curve Length (L)",
       formula: `L = A·x² / (200·Y) = (${A.toFixed(2)} × ${knownX}²) / (200 × ${knownY})`,
-      value: `${L.toFixed(2)} ft`,
-      source: "Lecture 06 / Exam 1 Makeup"
+      value: `${L.toFixed(2)} ft`
     });
     designRows.push({
       name: "Rate of Vertical Curvature (K) & Design Speed",
       formula: `K = L / A = ${L.toFixed(2)} / ${A.toFixed(2)} → compare to ${isCrest ? "Table 3.2" : "Table 3.3"}`,
-      value: `K = ${K.toFixed(2)} ft/% → Design Speed = ${maxSpeed}`,
-      source: isCrest ? "Table 3.2 / Exam 1" : "Table 3.3 / Exam 1"
+      value: `K = ${K.toFixed(2)} ft/% → Design Speed = ${maxSpeed}`
     });
   }
 
@@ -732,7 +690,7 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
   const a_ft = (g2 - g1) / (200 * L);
   const b_ft = g1 / 100;
   const c_ft = pvcElev;
-  const Ym = (A * L) / 800; // Middle offset at PVI (x = L/2)
+  const Ym = (A * L) / 800;
   const pviCurveElev = pvcElev + (g1 / 100) * (L / 2) + a_ft * Math.pow(L / 2, 2);
 
   // High or Low Point: x_hl = -L * G1 / (G2 - G1) = K * |G1|
@@ -770,50 +728,42 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     {
       name: "PVC Station",
       formula: `PVI - L/2 = ${formatStation(pviSta)} - ${(L / 2).toFixed(2)} ft`,
-      value: `${formatStation(pvcSta)}`,
-      source: "Lecture 06"
+      value: `${formatStation(pvcSta)}`
     },
     {
       name: "PVT Station",
       formula: `PVI + L/2 = ${formatStation(pviSta)} + ${(L / 2).toFixed(2)} ft`,
-      value: `${formatStation(pvtSta)}`,
-      source: "Lecture 06"
+      value: `${formatStation(pvtSta)}`
     },
     {
       name: "PVC Elevation",
       formula: `PVI_elev - (G₁/100)(L/2) = ${pviElev.toFixed(2)} - (${g1}/100)(${(L / 2).toFixed(2)})`,
-      value: `${pvcElev.toFixed(2)} ft`,
-      source: "Lecture 06"
+      value: `${pvcElev.toFixed(2)} ft`
     },
     {
       name: "PVT Elevation",
       formula: `PVI_elev + (G₂/100)(L/2) = ${pviElev.toFixed(2)} + (${g2}/100)(${(L / 2).toFixed(2)})`,
-      value: `${pvtElev.toFixed(2)} ft`,
-      source: "Lecture 06"
+      value: `${pvtElev.toFixed(2)} ft`
     },
     {
       name: "Middle Offset (Y_m) & Curve Elevation at PVI",
       formula: `Y_m = A·L / 800 = (${A.toFixed(2)} × ${L.toFixed(2)}) / 800 = ${Ym.toFixed(2)} ft`,
-      value: `Y_m = ${Ym.toFixed(2)} ft, Elev = ${pviCurveElev.toFixed(2)} ft`,
-      source: "Lecture 06"
+      value: `Y_m = ${Ym.toFixed(2)} ft, Elev = ${pviCurveElev.toFixed(2)} ft`
     },
     {
       name: "High / Low Point Location",
       formula: hlFormula,
-      value: hlStaText,
-      source: "Lecture 06"
+      value: hlStaText
     },
     {
       name: "High / Low Point Elevation",
       formula: `y(x) = PVC_elev + (G₁/100)x + [(G₂ - G₁)/(200L)]x²`,
-      value: hlElevText,
-      source: "Lecture 06 / Exam 1 Q1"
+      value: hlElevText
     },
     {
       name: `Tangent Offset (Y) & Elevation at Sta ${formatStation(evalSta)}`,
       formula: `x = ${x_eval.toFixed(2)} ft; Y = A·x²/(200L) = ${Y_eval.toFixed(3)} ft; Tangent = ${tangentElev_eval.toFixed(2)} ft`,
-      value: `Curve Elev = ${curveElev_eval.toFixed(2)} ft (Offset Y = ${Y_eval.toFixed(3)} ft)`,
-      source: "Lecture 06"
+      value: `Curve Elev = ${curveElev_eval.toFixed(2)} ft (Offset Y = ${Y_eval.toFixed(3)} ft)`
     }
   ];
 
