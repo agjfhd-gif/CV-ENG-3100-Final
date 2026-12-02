@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CE 3100 Highway Geometric Design Toolkit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <h1>CE 3100 Transportation Design Toolkit</h1>
+      <p class="subtitle">List A: Horizontal &amp; Vertical Curve Geometric Design Calculator (US Customary Units)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="horizontal" role="tab" aria-selected="true">
+        Module 1: Horizontal Curves
+      </button>
+      <button class="tab-btn" data-tab="vertical" role="tab" aria-selected="false">
+        Module 2: Vertical Curves
+      </button>
+    </nav>
+
+    <!-- ================= MODULE 1: HORIZONTAL CURVES ================= -->
+    <section id="horizontal" class="tab-panel active" role="tabpanel">
+      <div class="grid-layout">
+        <div class="card">
+          <h2>Horizontal Curve Inputs</h2>
+          <p class="help-text">Enter roadway design speed, curve geometry, and sight distance parameters. Stations accept formats like <code>12+50</code> or <code>1250</code>.</p>
+          
+          <form id="horiz-form" novalidate>
+            <div class="form-group">
+              <label for="h-speed">Design Speed, <em>V</em> (mph)</label>
+              <input type="number" id="h-speed" step="any" value="55" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-e">Superelevation, <em>e</em> (%)</label>
+                <input type="number" id="h-e" step="any" value="6.0" required />
+              </div>
+              <div class="form-group">
+                <label for="h-fs">Side Friction Factor, <em>f<sub>s</sub></em> (unitless)</label>
+                <input type="number" id="h-fs" step="0.01" value="0.13" required />
+                <small class="hint">Typical AASHTO max: 0.08 (70 mph) to 0.17 (25 mph)</small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-radius-mode">Radius Selection</label>
+                <select id="h-radius-mode">
+                  <option value="min">Use Calculated Minimum Radius (R_min)</option>
+                  <option value="custom">Specify Custom Design Radius (R)</option>
+                </select>
+              </div>
+              <div class="form-group" id="h-custom-r-group" style="display: none;">
+                <label for="h-custom-r">Design Radius, <em>R</em> (ft)</label>
+                <input type="number" id="h-custom-r" step="any" value="1200" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-delta">Deflection Angle, <em>&Delta;</em> (degrees)</label>
+                <input type="number" id="h-delta" step="any" value="35" required />
+              </div>
+              <div class="form-group">
+                <label for="h-pi">PI Station (ft or XX+XX)</label>
+                <input type="text" id="h-pi" value="45+20.00" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="h-grade">Roadway Grade for SSD, <em>G</em> (%)</label>
+              <input type="number" id="h-grade" step="any" value="0" required />
+              <small class="hint">Positive (+) for upgrade, negative (&minus;) for downgrade, 0 for level</small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-tr">Perception-Reaction Time, <em>t<sub>r</sub></em> (s)</label>
+                <input type="number" id="h-tr" step="0.1" value="2.5" required />
+              </div>
+              <div class="form-group">
+                <label for="h-decel">Deceleration Rate, <em>a</em> (ft/s&sup2;)</label>
+                <input type="number" id="h-decel" step="0.1" value="11.2" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-ms-avail">Available Clearance, <em>M<sub>s,avail</sub></em> (ft)</label>
+                <input type="number" id="h-ms-avail" step="any" value="25" required />
+                <small class="hint">Centerline of inside lane to obstruction</small>
+              </div>
+              <div class="form-group">
+                <label for="h-lane-offset">Centerline-to-Inside-Lane Offset (ft)</label>
+                <input type="number" id="h-lane-offset" step="any" value="6" required />
+                <small class="hint">Usually half lane width (e.g., 6 ft for 12-ft lane)</small>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Calculate Horizontal Curve</button>
+          </form>
+        </div>
+
+        <div class="card results-card">
+          <h2>Horizontal Curve Results &amp; Steps</h2>
+          <div id="horiz-alerts"></div>
+          <div id="horiz-results">
+            <p class="placeholder">Click <strong>Calculate Horizontal Curve</strong> to view step-by-step calculations and citations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODULE 2: VERTICAL CURVES ================= -->
+    <section id="vertical" class="tab-panel" role="tabpanel">
+      <div class="grid-layout">
+        <div class="card">
+          <h2>Vertical Curve Inputs</h2>
+          <p class="help-text">Enter design speed, initial/final grades, and PVI geometry to determine minimum curve length, elevations, and extreme points.</p>
+
+          <form id="vert-form" novalidate>
+            <div class="form-group">
+              <label for="v-speed">Design Speed, <em>V</em> (mph)</label>
+              <input type="number" id="v-speed" step="any" value="60" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-g1">Initial Grade, <em>g<sub>1</sub></em> (%)</label>
+                <input type="number" id="v-g1" step="any" value="3.0" required />
+              </div>
+              <div class="form-group">
+                <label for="v-g2">Final Grade, <em>g<sub>2</sub></em> (%)</label>
+                <input type="number" id="v-g2" step="any" value="-2.5" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-pvi-sta">PVI Station (ft or XX+XX)</label>
+                <input type="text" id="v-pvi-sta" value="120+00.00" required />
+              </div>
+              <div class="form-group">
+                <label for="v-pvi-elev">PVI Elevation (ft)</label>
+                <input type="number" id="v-pvi-elev" step="any" value="850.00" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-length-mode">Curve Length Selection</label>
+                <select id="v-length-mode">
+                  <option value="min">Use Calculated Minimum Length (L_min)</option>
+                  <option value="custom">Specify Custom Design Length (L)</option>
+                </select>
+              </div>
+              <div class="form-group" id="v-custom-l-group" style="display: none;">
+                <label for="v-custom-l">Design Curve Length, <em>L</em> (ft)</label>
+                <input type="number" id="v-custom-l" step="any" value="1000" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="v-eval-sta">Target Station for Elevation Check (ft or XX+XX)</label>
+              <input type="text" id="v-eval-sta" value="122+50.00" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-tr">Perception-Reaction Time, <em>t<sub>r</sub></em> (s)</label>
+                <input type="number" id="v-tr" step="0.1" value="2.5" required />
+              </div>
+              <div class="form-group">
+                <label for="v-decel">Deceleration Rate, <em>a</em> (ft/s&sup2;)</label>
+                <input type="number" id="v-decel" step="0.1" value="11.2" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-h1">Driver Eye Height, <em>H<sub>1</sub></em> (ft)</label>
+                <input type="number" id="v-h1" step="0.1" value="3.5" required />
+              </div>
+              <div class="form-group">
+                <label for="v-h2">Object Height, <em>H<sub>2</sub></em> (ft)</label>
+                <input type="number" id="v-h2" step="0.1" value="2.0" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-H-headlight">Headlight Height, <em>H</em> (ft) [Sag]</label>
+                <input type="number" id="v-H-headlight" step="0.1" value="2.0" required />
+              </div>
+              <div class="form-group">
+                <label for="v-beta">Beam Upward Angle, <em>&beta;</em> (deg) [Sag]</label>
+                <input type="number" id="v-beta" step="0.1" value="1.0" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Calculate Vertical Curve</button>
+          </form>
+        </div>
+
+        <div class="card results-card">
+          <h2>Vertical Curve Results &amp; Steps</h2>
+          <div id="vert-alerts"></div>
+          <div id="vert-results">
+            <p class="placeholder">Click <strong>Calculate Vertical Curve</strong> to view step-by-step calculations and citations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>CE 3100 Highway Geometric Design Toolkit &bull; Reference: Mannering &amp; Washburn, <em>Principles of Highway Engineering and Traffic Analysis</em></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
