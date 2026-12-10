@@ -117,6 +117,60 @@ function computeSSDFormula(V_mph, tr, a_fps2, grade_decimal) {
   return { valid: true, V_fps, dr, db, ssd };
 }
 
+// Helper: Nearest standard 5-mph Table 3.1 speed for SSD lookup when V is reverse-solved
+function getNearestTable31Speed(V_mph) {
+  const speeds = Object.keys(TABLE_3_1).map(Number).sort((a, b) => a - b);
+  let best = speeds[0];
+  let minDiff = Math.abs(V_mph - best);
+  for (const s of speeds) {
+    const diff = Math.abs(V_mph - s);
+    if (diff < minDiff) {
+      minDiff = diff;
+      best = s;
+    }
+  }
+  return best;
+}
+
+// Helper: Solve Max Design Speed from Rv and e (checking Table 3.5 & formula)
+function solveSpeedFromRv(Rv, e_pct, userFs) {
+  const e_dec = e_pct / 100;
+  // If user provided an explicit f_s, compute exact formula speed
+  if (!isNaN(userFs) && userFs > 0) {
+    const exactV = Math.sqrt(15 * Rv * (e_dec + userFs));
+    return {
+      exactV,
+      fsUsed: userFs,
+      note: `Computed using specified f_s = ${userFs}`
+    };
+  }
+
+  // Otherwise, check AASHTO Table 3.5 speed-dependent f_s values (10 to 80 mph)
+  const speeds = Object.keys(TABLE_FS_6TH).map(Number).sort((a, b) => a - b);
+  let maxTableDesignV = null;
+  let matchedFs = 0.12;
+
+  for (const s of speeds) {
+    const fs_s = TABLE_FS_6TH[s];
+    const reqRv = (s * s) / (15 * (e_dec + fs_s));
+    const tableRv = TABLE_3_5_RV[e_pct] && TABLE_3_5_RV[e_pct][s] ? TABLE_3_5_RV[e_pct][s] : reqRv;
+    if (Rv >= Math.min(reqRv, tableRv) - 0.5) {
+      maxTableDesignV = s;
+      matchedFs = fs_s;
+    }
+  }
+
+  const exactV = Math.sqrt(15 * Rv * (e_dec + matchedFs));
+  return {
+    exactV,
+    maxTableDesignV,
+    fsUsed: matchedFs,
+    note: maxTableDesignV
+      ? `Table 3.5 max design speed = ${maxTableDesignV} mph (at f_s = ${matchedFs})`
+      : `Computed with f_s = ${matchedFs}`
+  };
+}
+
 // --- UI Tab & Dynamic Field Handlers ---
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -134,8 +188,10 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
 
 document.getElementById("h-radius-mode").addEventListener("change", (e) => {
   const mode = e.target.value;
+  const isReverse = mode === "custom_r" || mode === "from_t";
   document.getElementById("h-custom-r-group").style.display = mode === "custom_r" ? "block" : "none";
   document.getElementById("h-custom-t-group").style.display = mode === "from_t" ? "block" : "none";
+  document.getElementById("h-speed-group").style.display = isReverse ? "none" : "block";
 });
 
 document.getElementById("h-ssd-mode").addEventListener("change", (e) => {
@@ -145,9 +201,17 @@ document.getElementById("h-ssd-mode").addEventListener("change", (e) => {
 
 document.getElementById("v-design-mode").addEventListener("change", (e) => {
   const mode = e.target.value;
+  const isReverse = mode === "custom_l" || mode === "from_offset";
   document.getElementById("v-ssd-options-row").style.display = mode === "formula_ssd" ? "grid" : "none";
   document.getElementById("v-custom-l-group").style.display = mode === "custom_l" ? "block" : "none";
   document.getElementById("v-offset-group").style.display = mode === "from_offset" ? "grid" : "none";
+  document.getElementById("v-speed-group").style.display = isReverse ? "none" : "block";
+});
+
+document.getElementById("v-ref-point").addEventListener("change", (e) => {
+  const pt = e.target.value;
+  document.getElementById("v-ref-sta-label").textContent = `${pt} Station (ft or XX+XX)`;
+  document.getElementById("v-ref-elev-label").textContent = `${pt} Elevation (ft)`;
 });
 
 function renderAlerts(containerId, errors, warnings) {
@@ -195,10 +259,12 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
   const errors = [];
   const warnings = [];
 
-  const V = parseFloat(document.getElementById("h-speed").value);
   const rMode = document.getElementById("h-radius-mode").value;
+  const isReverseMode = rMode === "custom_r" || rMode === "from_t";
+  const V_input = parseFloat(document.getElementById("h-speed").value);
   const e_pct = parseFloat(document.getElementById("h-e").value);
-  let fs = parseFloat(document.getElementById("h-fs").value);
+  const fsRaw = document.getElementById("h-fs").value.trim();
+  let fs = fsRaw === "" ? NaN : parseFloat(fsRaw);
   const customR = parseFloat(document.getElementById("h-custom-r").value);
   const customT = parseFloat(document.getElementById("h-custom-t").value);
   const delta_deg = parseFloat(document.getElementById("h-delta").value);
@@ -214,7 +280,9 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
   const msAvail = msAvailRaw === "" ? NaN : parseFloat(msAvailRaw);
 
   // Validation
-  if (isNaN(V) || V <= 0) errors.push("Design speed V must be greater than 0 mph.");
+  if (!isReverseMode && (isNaN(V_input) || V_input <= 0)) {
+    errors.push("Design speed V must be greater than 0 mph (or switch Solve / Radius Mode to Reverse-Solve Speed from R or T).");
+  }
   if (isNaN(e_pct) || e_pct < 0) errors.push("Superelevation e cannot be negative.");
   if (e_pct > 12) warnings.push("Superelevation exceeds 12%, which is above standard AASHTO Table 3.5 maximums.");
   if (isNaN(delta_deg) || delta_deg <= 0 || delta_deg >= 180) {
@@ -225,25 +293,25 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
   if (isNaN(halfLane) || halfLane < 0) errors.push("Half inside-lane width cannot be negative.");
 
   if (rMode === "table35") {
-    if (!TABLE_3_5_RV[e_pct] || !TABLE_3_5_RV[e_pct][V]) {
-      errors.push(`Table 3.5 lookup requires e ∈ {4, 6, 8, 10, 12}% and a standard speed V (10–80 mph; up to 60 mph for e=4%). Switch Radius Method to "Formula" for non-table values.`);
+    if (!TABLE_3_5_RV[e_pct] || !TABLE_3_5_RV[e_pct][V_input]) {
+      errors.push(`Table 3.5 lookup requires e ∈ {4, 6, 8, 10, 12}% and a standard speed V (10–80 mph; up to 60 mph for e=4%). Switch mode to "Formula R_v" for non-table values.`);
     }
   } else if (rMode === "formula") {
-    if (isNaN(fs) && TABLE_FS_6TH[V]) {
-      fs = TABLE_FS_6TH[V];
+    if (isNaN(fs) && TABLE_FS_6TH[V_input]) {
+      fs = TABLE_FS_6TH[V_input];
     }
     if (isNaN(fs) || fs <= 0) errors.push("Side friction factor f_s must be greater than 0.");
   } else if (rMode === "custom_r") {
-    if (isNaN(customR) || customR <= 0) errors.push("Specified centerline radius R must be greater than 0 ft.");
+    if (isNaN(customR) || customR <= 0) errors.push("Known centerline radius R must be greater than 0 ft.");
   } else if (rMode === "from_t") {
     if (isNaN(customT) || customT <= 0) errors.push("Known tangent length T must be greater than 0 ft.");
   }
 
-  if (ssdMode === "table31") {
-    if (!TABLE_3_1[V]) {
-      errors.push(`Table 3.1 lookup requires a standard speed V (15–80 mph in 5 mph steps). Switch SSD Source to "Formula" for V = ${V} mph.`);
+  if (!isReverseMode && ssdMode === "table31") {
+    if (!TABLE_3_1[V_input]) {
+      errors.push(`Table 3.1 lookup requires a standard speed V (15–80 mph in 5 mph steps). Switch SSD Source to "Formula" for V = ${V_input} mph.`);
     }
-  } else {
+  } else if (ssdMode === "formula") {
     if (isNaN(G_pct) || Math.abs(G_pct) > 25) errors.push("Grade G must be within ±25%.");
     if (isNaN(tr) || tr <= 0) errors.push("Reaction time t_r must be greater than 0 s.");
     if (isNaN(a) || a <= 0) errors.push("Deceleration rate a must be greater than 0 ft/s².");
@@ -255,21 +323,22 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
     return;
   }
 
-  // Step 1: Radius Determination (Rv and Centerline R)
+  // Step 1: Radius & Design Speed Determination
   const delta_rad = (delta_deg * Math.PI) / 180;
   const half_delta_rad = delta_rad / 2;
   const e_dec = e_pct / 100;
 
   let Rv = 0;
   let R = 0;
+  let V_eff = V_input;
   let rStepRows = [];
 
   if (rMode === "table35") {
-    Rv = TABLE_3_5_RV[e_pct][V];
+    Rv = TABLE_3_5_RV[e_pct][V_input];
     R = Rv + laneOffset;
     rStepRows.push({
       name: "Inside-Lane Minimum Radius (R_v)",
-      formula: `Table 3.5 lookup at V = ${V} mph, e = ${e_pct}%`,
+      formula: `Table 3.5 lookup at V = ${V_input} mph, e = ${e_pct}%`,
       value: `${Rv.toFixed(2)} ft`
     });
     rStepRows.push({
@@ -278,11 +347,11 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
       value: `${R.toFixed(2)} ft`
     });
   } else if (rMode === "formula") {
-    Rv = (V * V) / (15 * (e_dec + fs));
+    Rv = (V_input * V_input) / (15 * (e_dec + fs));
     R = Rv + laneOffset;
     rStepRows.push({
       name: "Inside-Lane Minimum Radius (R_v)",
-      formula: `V² / [15(e + f_s)] = ${V}² / [15(${e_dec.toFixed(3)} + ${fs})]`,
+      formula: `V² / [15(e + f_s)] = ${V_input}² / [15(${e_dec.toFixed(3)} + ${fs})]`,
       value: `${Rv.toFixed(2)} ft`
     });
     rStepRows.push({
@@ -299,16 +368,19 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
       document.getElementById("horiz-results").innerHTML = "";
       return;
     }
-    const maxSafeV = Math.sqrt(15 * Rv * (e_dec + (fs || 0.12)));
+    const solved = solveSpeedFromRv(Rv, e_pct, fs);
+    V_eff = solved.maxTableDesignV || solved.exactV;
     rStepRows.push({
-      name: "Centerline Radius (R)",
-      formula: "User-specified centerline radius",
-      value: `${R.toFixed(2)} ft`
+      name: "Centerline Radius (R) & Inside-Lane Radius (R_v)",
+      formula: `R_v = R - lane_offset = ${R.toFixed(2)} - ${laneOffset.toFixed(2)}`,
+      value: `R = ${R.toFixed(2)} ft, R_v = ${Rv.toFixed(2)} ft`
     });
     rStepRows.push({
-      name: "Inside-Lane Radius (R_v)",
-      formula: `R - lane_offset = ${R.toFixed(2)} - ${laneOffset.toFixed(2)}`,
-      value: `${Rv.toFixed(2)} ft (Max safe V ≈ ${maxSafeV.toFixed(1)} mph)`
+      name: "Calculated Design Speed (V)",
+      formula: `V = √[15·R_v·(e + f_s)] = √[15(${Rv.toFixed(2)})(${e_dec.toFixed(3)} + ${solved.fsUsed})]`,
+      value: solved.maxTableDesignV
+        ? `${solved.maxTableDesignV} mph (Exact formula: ${solved.exactV.toFixed(2)} mph)`
+        : `${solved.exactV.toFixed(2)} mph`
     });
   } else if (rMode === "from_t") {
     R = customT / Math.tan(half_delta_rad);
@@ -319,16 +391,19 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
       document.getElementById("horiz-results").innerHTML = "";
       return;
     }
-    const maxSafeV = Math.sqrt(15 * Rv * (e_dec + (fs || 0.10)));
+    const solved = solveSpeedFromRv(Rv, e_pct, fs);
+    V_eff = solved.maxTableDesignV || solved.exactV;
     rStepRows.push({
-      name: "Centerline Radius (R) from Tangent",
-      formula: `T / tan(Δ/2) = ${customT.toFixed(2)} / tan(${(delta_deg / 2).toFixed(2)}°)`,
-      value: `${R.toFixed(2)} ft`
+      name: "Centerline Radius (R) & Inside-Lane Radius (R_v)",
+      formula: `R = T / tan(Δ/2) = ${customT.toFixed(2)} / tan(${(delta_deg / 2).toFixed(2)}°); R_v = R - ${laneOffset.toFixed(2)}`,
+      value: `R = ${R.toFixed(2)} ft, R_v = ${Rv.toFixed(2)} ft`
     });
     rStepRows.push({
-      name: "Inside-Lane Radius & Max Safe Speed",
-      formula: `R_v = ${Rv.toFixed(2)} ft; V_max = √[15·R_v·(e + f_s)]`,
-      value: `R_v = ${Rv.toFixed(2)} ft, V_max = ${maxSafeV.toFixed(2)} mph`
+      name: "Calculated Design Speed (V)",
+      formula: `V = √[15·R_v·(e + f_s)] = √[15(${Rv.toFixed(2)})(${e_dec.toFixed(3)} + ${solved.fsUsed})]`,
+      value: solved.maxTableDesignV
+        ? `${solved.maxTableDesignV} mph (Exact formula: ${solved.exactV.toFixed(2)} mph)`
+        : `${solved.exactV.toFixed(2)} mph`
     });
   }
 
@@ -410,15 +485,16 @@ document.getElementById("horiz-form").addEventListener("submit", (e) => {
   let ssdRows = [];
 
   if (ssdMode === "table31") {
-    const row = TABLE_3_1[V];
+    const lookupV = TABLE_3_1[V_eff] ? V_eff : getNearestTable31Speed(V_eff);
+    const row = TABLE_3_1[lookupV];
     SSD = row.design;
     ssdRows.push({
       name: "Design Stopping Sight Distance (SSD)",
-      formula: `Table 3.1 lookup at V = ${V} mph (Calc: ${row.calc} ft, Design: ${row.design} ft)`,
+      formula: `Table 3.1 lookup at V = ${lookupV} mph (Calc: ${row.calc} ft, Design: ${row.design} ft)`,
       value: `${SSD.toFixed(2)} ft`
     });
   } else {
-    const res = computeSSDFormula(V, tr, a, G_pct / 100);
+    const res = computeSSDFormula(V_eff, tr, a, G_pct / 100);
     if (!res.valid) {
       errors.push(res.reason);
       renderAlerts("horiz-alerts", errors, warnings);
@@ -513,8 +589,9 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
   const customL = parseFloat(document.getElementById("v-custom-l").value);
   const knownX = parseFloat(document.getElementById("v-known-x").value);
   const knownY = parseFloat(document.getElementById("v-known-y").value);
-  const pviSta = parseStation(document.getElementById("v-pvi-sta").value);
-  const pviElev = parseFloat(document.getElementById("v-pvi-elev").value);
+  const refPoint = document.getElementById("v-ref-point").value;
+  const refSta = parseStation(document.getElementById("v-ref-sta").value);
+  const refElev = parseFloat(document.getElementById("v-ref-elev").value);
   const evalSta = parseStation(document.getElementById("v-eval-sta").value);
 
   // Validation
@@ -523,8 +600,8 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     errors.push("Grades G1 and G2 are equal (A = 0%). No vertical curve is needed because there is no grade change (K = L/A divides by zero).");
   }
   if (Math.abs(g1) > 20 || Math.abs(g2) > 20) warnings.push("Grades exceed ±20%, which exceeds standard highway design limits.");
-  if (isNaN(pviSta)) errors.push("PVI Station is invalid. Enter feet (e.g., 14550) or station format (e.g., 145+50.00).");
-  if (isNaN(pviElev)) errors.push("PVI Elevation must be a valid number.");
+  if (isNaN(refSta)) errors.push(`${refPoint} Station is invalid. Enter feet (e.g., 14550) or station format (e.g., 145+50.00).`);
+  if (isNaN(refElev)) errors.push(`${refPoint} Elevation must be a valid number.`);
   if (isNaN(evalSta)) errors.push("Target Station for elevation check is invalid.");
 
   if (mode === "table_k") {
@@ -654,10 +731,16 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
   } else if (mode === "custom_l") {
     L = customL;
     K = L / A;
+    const tbl = isCrest ? TABLE_3_2 : TABLE_3_3;
+    const speeds = Object.keys(tbl).map(Number).sort((a, b) => a - b);
+    let maxSpeed = "Below 15 mph";
+    for (const s of speeds) {
+      if (tbl[s].design <= K) maxSpeed = `${s} mph`;
+    }
     designRows.push({
       name: "Specified Curve Length (L) & K-Value",
-      formula: `K = L / A = ${L.toFixed(2)} / ${A.toFixed(2)}`,
-      value: `L = ${L.toFixed(2)} ft, K = ${K.toFixed(2)} ft/%`
+      formula: `K = L / A = ${L.toFixed(2)} / ${A.toFixed(2)} → compare to ${isCrest ? "Table 3.2" : "Table 3.3"}`,
+      value: `L = ${L.toFixed(2)} ft, K = ${K.toFixed(2)} ft/% (Max Design Speed: ${maxSpeed})`
     });
   } else if (mode === "from_offset") {
     L = (A * knownX * knownX) / (200 * knownY);
@@ -680,11 +763,70 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
     });
   }
 
-  // Stations & Elevations
-  const pvcSta = pviSta - L / 2;
-  const pvtSta = pviSta + L / 2;
-  const pvcElev = pviElev - (g1 / 100) * (L / 2);
-  const pvtElev = pviElev + (g2 / 100) * (L / 2);
+  // Derive PVC, PVI, and PVT Stations & Elevations from selected Reference Point
+  let pvcSta = 0;
+  let pviSta = 0;
+  let pvtSta = 0;
+  let pvcElev = 0;
+  let pviElev = 0;
+  let pvtElev = 0;
+
+  let pvcStaFormula = "";
+  let pviStaFormula = "";
+  let pvtStaFormula = "";
+  let pvcElevFormula = "";
+  let pviElevFormula = "";
+  let pvtElevFormula = "";
+
+  if (refPoint === "PVI") {
+    pviSta = refSta;
+    pvcSta = pviSta - L / 2;
+    pvtSta = pviSta + L / 2;
+
+    pviElev = refElev;
+    pvcElev = pviElev - (g1 / 100) * (L / 2);
+    pvtElev = pviElev + (g2 / 100) * (L / 2);
+
+    pvcStaFormula = `PVI - L/2 = ${formatStation(pviSta)} - ${(L / 2).toFixed(2)} ft`;
+    pviStaFormula = `Given PVI Station`;
+    pvtStaFormula = `PVI + L/2 = ${formatStation(pviSta)} + ${(L / 2).toFixed(2)} ft`;
+
+    pvcElevFormula = `PVI_elev - (G₁/100)(L/2) = ${pviElev.toFixed(2)} - (${g1}/100)(${(L / 2).toFixed(2)})`;
+    pviElevFormula = `Given PVI Elevation`;
+    pvtElevFormula = `PVI_elev + (G₂/100)(L/2) = ${pviElev.toFixed(2)} + (${g2}/100)(${(L / 2).toFixed(2)})`;
+  } else if (refPoint === "PVC") {
+    pvcSta = refSta;
+    pviSta = pvcSta + L / 2;
+    pvtSta = pvcSta + L;
+
+    pvcElev = refElev;
+    pviElev = pvcElev + (g1 / 100) * (L / 2);
+    pvtElev = pviElev + (g2 / 100) * (L / 2);
+
+    pvcStaFormula = `Given PVC Station`;
+    pviStaFormula = `PVC + L/2 = ${formatStation(pvcSta)} + ${(L / 2).toFixed(2)} ft`;
+    pvtStaFormula = `PVC + L = ${formatStation(pvcSta)} + ${L.toFixed(2)} ft`;
+
+    pvcElevFormula = `Given PVC Elevation`;
+    pviElevFormula = `PVC_elev + (G₁/100)(L/2) = ${pvcElev.toFixed(2)} + (${g1}/100)(${(L / 2).toFixed(2)})`;
+    pvtElevFormula = `PVI_elev + (G₂/100)(L/2) = ${pviElev.toFixed(2)} + (${g2}/100)(${(L / 2).toFixed(2)})`;
+  } else if (refPoint === "PVT") {
+    pvtSta = refSta;
+    pviSta = pvtSta - L / 2;
+    pvcSta = pvtSta - L;
+
+    pvtElev = refElev;
+    pviElev = pvtElev - (g2 / 100) * (L / 2);
+    pvcElev = pviElev - (g1 / 100) * (L / 2);
+
+    pvcStaFormula = `PVT - L = ${formatStation(pvtSta)} - ${L.toFixed(2)} ft`;
+    pviStaFormula = `PVT - L/2 = ${formatStation(pvtSta)} - ${(L / 2).toFixed(2)} ft`;
+    pvtStaFormula = `Given PVT Station`;
+
+    pvcElevFormula = `PVI_elev - (G₁/100)(L/2) = ${pviElev.toFixed(2)} - (${g1}/100)(${(L / 2).toFixed(2)})`;
+    pviElevFormula = `PVT_elev - (G₂/100)(L/2) = ${pvtElev.toFixed(2)} - (${g2}/100)(${(L / 2).toFixed(2)})`;
+    pvtElevFormula = `Given PVT Elevation`;
+  }
 
   // Parabolic coefficients (x in feet from PVC): y(x) = a*x^2 + b*x + c
   const a_ft = (g2 - g1) / (200 * L);
@@ -727,22 +869,32 @@ document.getElementById("vert-form").addEventListener("submit", (e) => {
   const elevRows = [
     {
       name: "PVC Station",
-      formula: `PVI - L/2 = ${formatStation(pviSta)} - ${(L / 2).toFixed(2)} ft`,
+      formula: pvcStaFormula,
       value: `${formatStation(pvcSta)}`
     },
     {
+      name: "PVI Station",
+      formula: pviStaFormula,
+      value: `${formatStation(pviSta)}`
+    },
+    {
       name: "PVT Station",
-      formula: `PVI + L/2 = ${formatStation(pviSta)} + ${(L / 2).toFixed(2)} ft`,
+      formula: pvtStaFormula,
       value: `${formatStation(pvtSta)}`
     },
     {
       name: "PVC Elevation",
-      formula: `PVI_elev - (G₁/100)(L/2) = ${pviElev.toFixed(2)} - (${g1}/100)(${(L / 2).toFixed(2)})`,
+      formula: pvcElevFormula,
       value: `${pvcElev.toFixed(2)} ft`
     },
     {
+      name: "PVI Elevation (Tangent Intersection)",
+      formula: pviElevFormula,
+      value: `${pviElev.toFixed(2)} ft`
+    },
+    {
       name: "PVT Elevation",
-      formula: `PVI_elev + (G₂/100)(L/2) = ${pviElev.toFixed(2)} + (${g2}/100)(${(L / 2).toFixed(2)})`,
+      formula: pvtElevFormula,
       value: `${pvtElev.toFixed(2)} ft`
     },
     {

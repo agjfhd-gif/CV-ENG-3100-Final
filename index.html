@@ -29,22 +29,22 @@
       <div class="grid-layout">
         <div class="card">
           <h2>Horizontal Curve Inputs</h2>
-          <p class="help-text">Supports both AASHTO table lookups (Tables 3.1 &amp; 3.5) and direct equations, plus reverse-solving radius from Tangent (T). Stations accept <code>212+45</code> or <code>21245</code>.</p>
+          <p class="help-text">Supports forward design from speed <em>V</em> or reverse-solving max design speed from known radius <em>R</em> or tangent <em>T</em>. Stations accept <code>212+45</code> or <code>21245</code>.</p>
           
           <form id="horiz-form" novalidate>
             <div class="form-row">
               <div class="form-group">
+                <label for="h-radius-mode">Solve / Radius Mode</label>
+                <select id="h-radius-mode">
+                  <option value="table35">Design from Speed: Table 3.5 R_v</option>
+                  <option value="formula">Design from Speed: Formula R_v</option>
+                  <option value="custom_r">Reverse-Solve Speed from Radius (R)</option>
+                  <option value="from_t">Reverse-Solve R &amp; Speed from Tangent (T)</option>
+                </select>
+              </div>
+              <div class="form-group" id="h-speed-group">
                 <label for="h-speed">Design Speed, <em>V</em> (mph)</label>
                 <input type="number" id="h-speed" step="any" value="60" required />
-              </div>
-              <div class="form-group">
-                <label for="h-radius-mode">Radius Method</label>
-                <select id="h-radius-mode">
-                  <option value="table35">Table 3.5 Rounded R_v (AASHTO)</option>
-                  <option value="formula">Formula R_v = V&sup2; / [15(e + f_s)]</option>
-                  <option value="custom_r">Custom Centerline Radius (R)</option>
-                  <option value="from_t">Reverse-Solve R from Tangent (T)</option>
-                </select>
               </div>
             </div>
 
@@ -56,13 +56,13 @@
               </div>
               <div class="form-group" id="h-fs-group">
                 <label for="h-fs">Side Friction Factor, <em>f<sub>s</sub></em></label>
-                <input type="number" id="h-fs" step="0.005" value="0.12" required />
-                <small class="hint">Auto-filled from Table 3.5 if blank</small>
+                <input type="number" id="h-fs" step="0.005" value="0.12" />
+                <small class="hint">Optional in Reverse-Solve (auto-matches Table 3.5)</small>
               </div>
             </div>
 
             <div class="form-group" id="h-custom-r-group" style="display: none;">
-              <label for="h-custom-r">Specified Centerline Radius, <em>R</em> (ft)</label>
+              <label for="h-custom-r">Known Centerline Radius, <em>R</em> (ft)</label>
               <input type="number" id="h-custom-r" step="any" value="2000" />
             </div>
 
@@ -154,14 +154,10 @@
       <div class="grid-layout">
         <div class="card">
           <h2>Vertical Curve Inputs</h2>
-          <p class="help-text">Supports AASHTO K-value tables (Tables 3.2 &amp; 3.3), SSD formulas with restrictive slope options, and reverse-solving design speed from known curve length or offset.</p>
+          <p class="help-text">Supports AASHTO K-value tables, SSD formulas, or specified length <em>L</em>, starting from known <strong>PVI</strong>, <strong>PVC</strong>, or <strong>PVT</strong> station and elevation.</p>
 
           <form id="vert-form" novalidate>
             <div class="form-row">
-              <div class="form-group">
-                <label for="v-speed">Design Speed, <em>V</em> (mph)</label>
-                <input type="number" id="v-speed" step="any" value="50" required />
-              </div>
               <div class="form-group">
                 <label for="v-design-mode">Length Design Method</label>
                 <select id="v-design-mode">
@@ -170,6 +166,10 @@
                   <option value="custom_l">Specified Curve Length (L)</option>
                   <option value="from_offset">Reverse-Solve L &amp; Speed from Offset (Y at x)</option>
                 </select>
+              </div>
+              <div class="form-group" id="v-speed-group">
+                <label for="v-speed">Design Speed, <em>V</em> (mph)</label>
+                <input type="number" id="v-speed" step="any" value="50" required />
               </div>
             </div>
 
@@ -218,14 +218,23 @@
               </div>
             </div>
 
+            <div class="form-group">
+              <label for="v-ref-point">Known Reference Point (Station &amp; Elevation)</label>
+              <select id="v-ref-point">
+                <option value="PVI">PVI (Point of Vertical Intersection)</option>
+                <option value="PVC">PVC (Point of Vertical Curvature / Beginning)</option>
+                <option value="PVT">PVT (Point of Vertical Tangency / End)</option>
+              </select>
+            </div>
+
             <div class="form-row">
               <div class="form-group">
-                <label for="v-pvi-sta">PVI Station (ft or XX+XX)</label>
-                <input type="text" id="v-pvi-sta" value="145+50.00" required />
+                <label for="v-ref-sta" id="v-ref-sta-label">PVI Station (ft or XX+XX)</label>
+                <input type="text" id="v-ref-sta" value="145+50.00" required />
               </div>
               <div class="form-group">
-                <label for="v-pvi-elev">PVI Elevation (ft)</label>
-                <input type="number" id="v-pvi-elev" step="any" value="820.00" required />
+                <label for="v-ref-elev" id="v-ref-elev-label">PVI Elevation (ft)</label>
+                <input type="number" id="v-ref-elev" step="any" value="820.00" required />
               </div>
             </div>
 
