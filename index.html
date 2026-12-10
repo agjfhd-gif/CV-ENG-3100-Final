@@ -3,486 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CE 3100 Highway Geometric &amp; Pavement Design Suite</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>CE 3100 Highway Geometric Design Toolkit</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="app-header">
-    <div class="header-inner">
-      <div>
-        <h1>CE 3100 Engineering Design Suite</h1>
-        <p class="subtitle">Horizontal Curves, Vertical Curves &amp; AASHTO 1993 Pavement Design</p>
-      </div>
-      <nav class="tab-nav" role="tablist" aria-label="Design Modules">
-        <button class="tab-btn active" data-tab="horizontal" role="tab" aria-selected="true">
-          Module 1: Horizontal Curves
-        </button>
-        <button class="tab-btn" data-tab="vertical" role="tab" aria-selected="false">
-          Module 2: Vertical Curves
-        </button>
-        <button class="tab-btn" data-tab="pavement" role="tab" aria-selected="false">
-          Module 3: Pavement Design
-        </button>
-      </nav>
+    <div class="container">
+      <h1>CE 3100 Transportation Design Toolkit</h1>
+      <p class="subtitle">Final Project: Horizontal &amp; Vertical Curve Geometric Design Calculator (US Customary Units)</p>
     </div>
   </header>
 
   <main class="container">
-    <!-- ==================== MODULE 1: HORIZONTAL CURVES ==================== -->
-    <section id="tab-horizontal" class="tab-panel active" role="tabpanel">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="horizontal" role="tab" aria-selected="true">
+        Module 1: Horizontal Curves
+      </button>
+      <button class="tab-btn" data-tab="vertical" role="tab" aria-selected="false">
+        Module 2: Vertical Curves
+      </button>
+    </nav>
+
+    <!-- ================= MODULE 1: HORIZONTAL CURVES ================= -->
+    <section id="horizontal" class="tab-panel active" role="tabpanel">
       <div class="grid-layout">
         <div class="card">
           <h2>Horizontal Curve Inputs</h2>
-          <p class="hint">Supports forward design from speed <em>V</em> or reverse-solving max design speed from known radius <em>R</em> or tangent <em>T</em>. Stations accept <code>212+45</code> or <code>21245</code>.</p>
-
-          <div class="form-grid">
-            <div class="field">
-              <label for="hc-mode">Solve / Radius Mode</label>
-              <select id="hc-mode">
-                <option value="speed">Design from Speed: Table 3.5 R_v</option>
-                <option value="formula">Design from Speed: Formula R_v = V²/[15(e+f_s)]</option>
-                <option value="rev-r">Reverse-Solve Speed from Radius (R)</option>
-                <option value="rev-t">Reverse-Solve R &amp; Speed from Tangent (T)</option>
-              </select>
+          <p class="help-text">Supports forward design from speed <em>V</em> or reverse-solving max design speed from known radius <em>R</em> or tangent <em>T</em>. Stations accept <code>212+45</code> or <code>21245</code>.</p>
+          
+          <form id="horiz-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-radius-mode">Solve / Radius Mode</label>
+                <select id="h-radius-mode">
+                  <option value="table35">Design from Speed: Table 3.5 R_v</option>
+                  <option value="formula">Design from Speed: Formula R_v</option>
+                  <option value="custom_r">Reverse-Solve Speed from Radius (R)</option>
+                  <option value="from_t">Reverse-Solve R &amp; Speed from Tangent (T)</option>
+                </select>
+              </div>
+              <div class="form-group" id="h-speed-group">
+                <label for="h-speed">Design Speed, <em>V</em> (mph)</label>
+                <input type="number" id="h-speed" step="any" value="60" required />
+              </div>
             </div>
 
-            <div class="field" id="hc-v-wrap">
-              <label for="hc-v">Design Speed, <em>V</em> (mph)</label>
-              <input type="number" id="hc-v" value="60" step="5" />
+            <div class="form-row" id="h-ef-row">
+              <div class="form-group">
+                <label for="h-e">Superelevation, <em>e</em> (%)</label>
+                <input type="number" id="h-e" step="any" value="6.0" required />
+                <small class="hint">Table 3.5 supports 4, 6, 8, 10, 12%</small>
+              </div>
+              <div class="form-group" id="h-fs-group">
+                <label for="h-fs">Side Friction Factor, <em>f<sub>s</sub></em></label>
+                <input type="number" id="h-fs" step="0.005" value="0.12" />
+                <small class="hint">Optional in Reverse-Solve (auto-matches Table 3.5)</small>
+              </div>
             </div>
 
-            <div class="field" id="hc-r-wrap" style="display:none;">
-              <label for="hc-r">Known Centerline Radius, <em>R</em> (ft)</label>
-              <input type="number" id="hc-r" value="1500" step="1" />
+            <div class="form-group" id="h-custom-r-group" style="display: none;">
+              <label for="h-custom-r">Known Centerline Radius, <em>R</em> (ft)</label>
+              <input type="number" id="h-custom-r" step="any" value="2000" />
             </div>
 
-            <div class="field" id="hc-t-wrap" style="display:none;">
-              <label for="hc-t">Known Tangent Length, <em>T</em> (ft)</label>
-              <input type="number" id="hc-t" value="560" step="1" />
+            <div class="form-group" id="h-custom-t-group" style="display: none;">
+              <label for="h-custom-t">Known Tangent Length, <em>T</em> (ft)</label>
+              <input type="number" id="h-custom-t" step="any" value="560" />
             </div>
 
-            <div class="field">
-              <label for="hc-e">Superelevation, <em>e</em> (%)</label>
-              <input type="number" id="hc-e" value="8" step="0.5" />
-              <small>Table 3.5 supports 4, 6, 8, 10, 12%</small>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-delta">Deflection Angle, <em>&Delta;</em> (degrees)</label>
+                <input type="number" id="h-delta" step="any" value="38" required />
+              </div>
+              <div class="form-group">
+                <label for="h-lane-offset">Centerline-to-Inside-Lane Offset (ft)</label>
+                <input type="number" id="h-lane-offset" step="any" value="18" required />
+                <small class="hint">0.5&times;lane width (2-lane) or 1.5&times;lane width (4-lane)</small>
+              </div>
             </div>
 
-            <div class="field">
-              <label for="hc-fs">Side Friction Factor, <em>f<sub>s</sub></em></label>
-              <input type="number" id="hc-fs" value="" placeholder="Auto from Table 3.5" step="0.005" />
-              <small>Leave blank to auto-match Table 3.5</small>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-known-sta-type">Known Station Point</label>
+                <select id="h-known-sta-type">
+                  <option value="PI">PI Station</option>
+                  <option value="PC">PC Station</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="h-known-sta">Station Value (ft or XX+XX)</label>
+                <input type="text" id="h-known-sta" value="212+45.00" required />
+              </div>
             </div>
 
-            <div class="field">
-              <label for="hc-delta">Deflection Angle, &Delta; (degrees)</label>
-              <input type="number" id="hc-delta" value="38" step="0.1" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="h-ssd-mode">SSD Source</label>
+                <select id="h-ssd-mode">
+                  <option value="table31">Table 3.1 Design SSD (AASHTO)</option>
+                  <option value="formula">Formula: SSD = V&middot;t_r + V&sup2;/[2g(a/g &plusmn; G)]</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="h-half-lane">Half Inside-Lane Width (ft)</label>
+                <input type="number" id="h-half-lane" step="any" value="6" required />
+                <small class="hint">For clearance from inside pavement edge</small>
+              </div>
             </div>
 
-            <div class="field">
-              <label for="hc-offset">Centerline-to-Inside-Lane Offset (ft)</label>
-              <input type="number" id="hc-offset" value="18" step="0.5" />
-              <small>0.5&times;lane width (2-lane) or 1.5&times;lane width (4-lane)</small>
+            <div id="h-ssd-formula-fields" style="display: none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="h-grade">Grade, <em>G</em> (%)</label>
+                  <input type="number" id="h-grade" step="any" value="0" />
+                </div>
+                <div class="form-group">
+                  <label for="h-tr">Reaction Time, <em>t<sub>r</sub></em> (s)</label>
+                  <input type="number" id="h-tr" step="0.1" value="2.5" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="h-decel">Deceleration Rate, <em>a</em> (ft/s&sup2;)</label>
+                <input type="number" id="h-decel" step="0.1" value="11.2" />
+              </div>
             </div>
 
-            <div class="field">
-              <label for="hc-sta-type">Known Station Point</label>
-              <select id="hc-sta-type">
-                <option value="PI">PI Station</option>
-                <option value="PC">PC Station</option>
-                <option value="PT">PT Station</option>
-              </select>
+            <div class="form-group">
+              <label for="h-ms-avail">Available Clearance from Inside Lane Centerline, <em>M<sub>s,avail</sub></em> (ft) [Optional]</label>
+              <input type="number" id="h-ms-avail" step="any" value="35" />
+              <small class="hint">Leave blank to only compute required clearance M_s</small>
             </div>
 
-            <div class="field">
-              <label for="hc-sta-val">Station Value (ft or XX+XX)</label>
-              <input type="text" id="hc-sta-val" value="212+45" />
-            </div>
-
-            <div class="field">
-              <label for="hc-ssd-mode">SSD Source</label>
-              <select id="hc-ssd-mode">
-                <option value="table">Table 3.1 Design SSD</option>
-                <option value="custom">Custom / Grade-Adjusted SSD (ft)</option>
-              </select>
-            </div>
-
-            <div class="field" id="hc-ssd-custom-wrap" style="display:none;">
-              <label for="hc-ssd-custom">Custom SSD (ft)</label>
-              <input type="number" id="hc-ssd-custom" value="570" step="1" />
-            </div>
-
-            <div class="field">
-              <label for="hc-half-lane">Half Inside-Lane Width (ft)</label>
-              <input type="number" id="hc-half-lane" value="6" step="0.5" />
-              <small>For clearance from inside pavement edge</small>
-            </div>
-
-            <div class="field">
-              <label for="hc-ms-avail">Available Clearance <em>M<sub>s,avail</sub></em> (ft) [Optional]</label>
-              <input type="number" id="hc-ms-avail" placeholder="Optional pass/fail check" step="0.1" />
-            </div>
-          </div>
-
-          <button class="btn-primary" id="btn-calc-hc">Calculate Horizontal Curve</button>
+            <button type="submit" class="btn-primary">Calculate Horizontal Curve</button>
+          </form>
         </div>
 
-        <div class="card">
+        <div class="card results-card">
           <h2>Horizontal Curve Results &amp; Steps</h2>
-          <div id="hc-results" class="results-area">
-            <p class="placeholder">Enter inputs and click <strong>Calculate Horizontal Curve</strong>.</p>
+          <div id="horiz-alerts"></div>
+          <div id="horiz-results">
+            <p class="placeholder">Click <strong>Calculate Horizontal Curve</strong> to view step-by-step calculations.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== MODULE 2: VERTICAL CURVES ==================== -->
-    <section id="tab-vertical" class="tab-panel" role="tabpanel">
+    <!-- ================= MODULE 2: VERTICAL CURVES ================= -->
+    <section id="vertical" class="tab-panel" role="tabpanel">
       <div class="grid-layout">
         <div class="card">
           <h2>Vertical Curve Inputs</h2>
-          <p class="hint">Supports AASHTO <em>K</em>-value tables, SSD formulas, or specified length <em>L</em>, starting from known <strong>PVI</strong>, <strong>PVC</strong>, or <strong>PVT</strong> station and elevation.</p>
+          <p class="help-text">Supports AASHTO K-value tables, SSD formulas, or specified length <em>L</em>, starting from known <strong>PVI</strong>, <strong>PVC</strong>, or <strong>PVT</strong> station and elevation.</p>
 
-          <div class="form-grid">
-            <div class="field">
-              <label for="vc-method">Length Design Method</label>
-              <select id="vc-method">
-                <option value="table">AASHTO Table K (L = K &middot; A, Tables 3.2/3.3)</option>
-                <option value="ssd">SSD Formula (Eqs. 3.15 / 3.16 / 3.21)</option>
-                <option value="known-l">Known Curve Length (L)</option>
-                <option value="offset">Reverse-Solve L &amp; Speed from Offset (Y at x)</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="vc-v">Design Speed, <em>V</em> (mph)</label>
-              <input type="number" id="vc-v" value="50" step="5" />
-            </div>
-
-            <div class="field">
-              <label for="vc-g1">Initial Grade, <em>G<sub>1</sub></em> (%)</label>
-              <input type="number" id="vc-g1" value="-3.0" step="0.1" />
-            </div>
-
-            <div class="field">
-              <label for="vc-g2">Final Grade, <em>G<sub>2</sub></em> (%)</label>
-              <input type="number" id="vc-g2" value="2.0" step="0.1" />
-            </div>
-
-            <div class="field" id="vc-ssd-basis-wrap" style="display:none;">
-              <label for="vc-ssd-basis">SSD Calculation Basis</label>
-              <select id="vc-ssd-basis">
-                <option value="downgrade">Formula w/ Most Restrictive Downgrade (Exam Method)</option>
-                <option value="two-way">Formula w/ Most Restrictive Two-Way Downgrade</option>
-                <option value="level">Formula on Level Grade (G = 0%)</option>
-                <option value="table">Table 3.1 Design SSD</option>
-              </select>
-            </div>
-
-            <div class="field" id="vc-tr-a-wrap" style="display:none;">
-              <label><em>t<sub>r</sub></em> (s) / <em>a</em> (ft/s&sup2;)</label>
-              <div class="inline-pair">
-                <input type="number" id="vc-tr" value="2.5" step="0.1" />
-                <input type="number" id="vc-a" value="11.2" step="0.1" />
+          <form id="vert-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-design-mode">Length Design Method</label>
+                <select id="v-design-mode">
+                  <option value="table_k">AASHTO Table K (L = K &middot; A, Tables 3.2/3.3)</option>
+                  <option value="formula_ssd">SSD Formula (Eqs. 3.15 / 3.16 / 3.21)</option>
+                  <option value="custom_l">Specified Curve Length (L)</option>
+                  <option value="from_offset">Reverse-Solve L &amp; Speed from Offset (Y at x)</option>
+                </select>
+              </div>
+              <div class="form-group" id="v-speed-group">
+                <label for="v-speed">Design Speed, <em>V</em> (mph)</label>
+                <input type="number" id="v-speed" step="any" value="50" required />
               </div>
             </div>
 
-            <div class="field" id="vc-known-l-wrap" style="display:none;">
-              <label for="vc-l-in">Specified Curve Length, <em>L</em> (ft)</label>
-              <input type="number" id="vc-l-in" value="800" step="10" />
-            </div>
-
-            <div class="field" id="vc-offset-wrap" style="display:none;">
-              <label>Offset <em>Y</em> (ft) at Distance <em>x</em> from PVC (ft)</label>
-              <div class="inline-pair">
-                <input type="number" id="vc-off-y" value="5.298" step="0.001" placeholder="Y (ft)" />
-                <input type="number" id="vc-off-x" value="400" step="1" placeholder="x (ft)" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-g1">Initial Grade, <em>G<sub>1</sub></em> (%)</label>
+                <input type="number" id="v-g1" step="any" value="-3.0" required />
+              </div>
+              <div class="form-group">
+                <label for="v-g2">Final Grade, <em>G<sub>2</sub></em> (%)</label>
+                <input type="number" id="v-g2" step="any" value="2.0" required />
               </div>
             </div>
 
-            <div class="field">
-              <label for="vc-ref-type">Known Reference Point (Station &amp; Elevation)</label>
-              <select id="vc-ref-type">
+            <div class="form-row" id="v-ssd-options-row" style="display: none;">
+              <div class="form-group">
+                <label for="v-ssd-source">SSD Calculation Basis</label>
+                <select id="v-ssd-source">
+                  <option value="restrictive">Formula w/ Most Restrictive Downgrade (Exam Method)</option>
+                  <option value="level">Formula w/ Level Grade (G = 0%)</option>
+                  <option value="table31">Table 3.1 Design SSD</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="v-tr-decel"><em>t<sub>r</sub></em> (s) / <em>a</em> (ft/s&sup2;)</label>
+                <div class="mini-row">
+                  <input type="number" id="v-tr" step="0.1" value="2.5" title="Reaction time (s)" />
+                  <input type="number" id="v-decel" step="0.1" value="11.2" title="Deceleration (ft/s^2)" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" id="v-custom-l-group" style="display: none;">
+              <label for="v-custom-l">Specified Curve Length, <em>L</em> (ft)</label>
+              <input type="number" id="v-custom-l" step="any" value="600" />
+            </div>
+
+            <div class="form-row" id="v-offset-group" style="display: none;">
+              <div class="form-group">
+                <label for="v-known-x">Distance from PVC, <em>x</em> (ft)</label>
+                <input type="number" id="v-known-x" step="any" value="400" />
+              </div>
+              <div class="form-group">
+                <label for="v-known-y">Tangent Offset at <em>x</em>, <em>Y</em> (ft)</label>
+                <input type="number" id="v-known-y" step="any" value="5.298" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="v-ref-point">Known Reference Point (Station &amp; Elevation)</label>
+              <select id="v-ref-point">
                 <option value="PVI">PVI (Point of Vertical Intersection)</option>
                 <option value="PVC">PVC (Point of Vertical Curvature / Beginning)</option>
                 <option value="PVT">PVT (Point of Vertical Tangency / End)</option>
               </select>
             </div>
 
-            <div class="field">
-              <label for="vc-ref-sta">Reference Station (ft or XX+XX)</label>
-              <input type="text" id="vc-ref-sta" value="145+50" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-ref-sta" id="v-ref-sta-label">PVI Station (ft or XX+XX)</label>
+                <input type="text" id="v-ref-sta" value="145+50.00" required />
+              </div>
+              <div class="form-group">
+                <label for="v-ref-elev" id="v-ref-elev-label">PVI Elevation (ft)</label>
+                <input type="number" id="v-ref-elev" step="any" value="820.00" required />
+              </div>
             </div>
 
-            <div class="field">
-              <label for="vc-ref-elev">Reference Elevation (ft)</label>
-              <input type="number" id="vc-ref-elev" value="820.00" step="0.01" />
+            <div class="form-group">
+              <label for="v-eval-sta">Target Station for Elevation &amp; Offset Check (ft or XX+XX)</label>
+              <input type="text" id="v-eval-sta" value="145+98.00" required />
             </div>
 
-            <div class="field">
-              <label for="vc-target-sta">Target Station for Elevation &amp; Offset Check</label>
-              <input type="text" id="vc-target-sta" value="145+50" />
-            </div>
-          </div>
-
-          <button class="btn-primary" id="btn-calc-vc">Calculate Vertical Curve</button>
+            <button type="submit" class="btn-primary">Calculate Vertical Curve</button>
+          </form>
         </div>
 
-        <div class="card">
+        <div class="card results-card">
           <h2>Vertical Curve Results &amp; Steps</h2>
-          <div id="vc-results" class="results-area">
-            <p class="placeholder">Enter inputs and click <strong>Calculate Vertical Curve</strong>.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== MODULE 3: PAVEMENT DESIGN ==================== -->
-    <section id="tab-pavement" class="tab-panel" role="tabpanel">
-      <div class="grid-layout">
-        <div class="card">
-          <h2>Pavement Design Inputs (AASHTO 1993)</h2>
-          <p class="hint">Computes Design ESALs from axle counts, Structural Number (<em>SN</em>) from layer thicknesses, Flexible design life or reliability (<em>R</em>), and Rigid slab thickness (<em>D</em>) with step-by-step equations and engineering diagrams.</p>
-
-          <div class="form-grid">
-            <div class="field full-span">
-              <label for="pv-mode">Pavement Design Sub-Module</label>
-              <select id="pv-mode">
-                <option value="esal">1. Design ESALs from Axle Counts (W18)</option>
-                <option value="sn">2. Structural Number (SN) from Pavement Layers</option>
-                <option value="flex">3. Flexible Pavement: Design Life (W18) or Reliability (R)</option>
-                <option value="rigid">4. Rigid Pavement: Slab Thickness (D) Solver</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- SUB-MODULE 3A: ESALs FROM AXLE COUNTS -->
-          <div id="pv-panel-esal" class="pv-subpanel">
-            <h3 class="sub-heading">Traffic &amp; Axle Load Parameters</h3>
-            <div class="form-grid">
-              <div class="field">
-                <label for="esal-pavement-type">Pavement Type (for LEF Table)</label>
-                <select id="esal-pavement-type">
-                  <option value="flexible">Flexible Pavement (SN &approx; 5, pt = 2.5)</option>
-                  <option value="rigid">Rigid Pavement (D &approx; 9 in., pt = 2.5)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="esal-dd">Directional Distribution, <em>D<sub>D</sub></em> (%)</label>
-                <input type="number" id="esal-dd" value="50" step="1" min="0" max="100" />
-              </div>
-              <div class="field">
-                <label for="esal-dl">Lane Distribution Factor, <em>D<sub>L</sub></em> (%)</label>
-                <input type="number" id="esal-dl" value="90" step="1" min="0" max="100" />
-              </div>
-              <div class="field">
-                <label for="esal-g">Annual Traffic Growth Rate, <em>g</em> (%)</label>
-                <input type="number" id="esal-g" value="3.5" step="0.1" />
-              </div>
-              <div class="field">
-                <label for="esal-n">Design Period, <em>n</em> (years)</label>
-                <input type="number" id="esal-n" value="20" step="1" min="1" />
-              </div>
-              <div class="field">
-                <label for="esal-period-basis">Input Axle Count Basis</label>
-                <select id="esal-period-basis">
-                  <option value="daily">Daily Two-Way Axle Counts (axles/day)</option>
-                  <option value="annual">Initial Annual Two-Way Axle Counts (axles/yr)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="table-toolbar">
-              <h3 class="sub-heading" style="margin:0;">Axle Group Counts &amp; Load Equivalency Factors</h3>
-              <button type="button" class="btn-secondary" id="btn-add-axle">+ Add Axle Group</button>
-            </div>
-            <div class="table-scroll">
-              <table class="input-table" id="axle-table">
-                <thead>
-                  <tr>
-                    <th>Axle Type</th>
-                    <th>Axle Load (kips)</th>
-                    <th>Count (axles/day or yr)</th>
-                    <th>LEF (Auto / Override)</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="axle-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- SUB-MODULE 3B: STRUCTURAL NUMBER FROM LAYERS -->
-          <div id="pv-panel-sn" class="pv-subpanel" style="display:none;">
-            <h3 class="sub-heading">Flexible Pavement Layer Properties</h3>
-            <p class="hint">Equation: <code>SN = a₁D₁ + a₂D₂m₂ + a₃D₃m₃</code>. Optional: compare against a required <em>SN<sub>req</sub></em>.</p>
-            <div class="form-grid">
-              <div class="field">
-                <label for="sn-a1">Surface Layer Coeff., <em>a<sub>1</sub></em></label>
-                <input type="number" id="sn-a1" value="0.44" step="0.01" />
-              </div>
-              <div class="field">
-                <label for="sn-d1">Surface Thickness, <em>D<sub>1</sub></em> (in.)</label>
-                <input type="number" id="sn-d1" value="4.5" step="0.25" />
-              </div>
-
-              <div class="field">
-                <label for="sn-a2">Base Layer Coeff., <em>a<sub>2</sub></em></label>
-                <input type="number" id="sn-a2" value="0.14" step="0.01" />
-              </div>
-              <div class="field">
-                <label for="sn-d2">Base Thickness, <em>D<sub>2</sub></em> (in.)</label>
-                <input type="number" id="sn-d2" value="8.0" step="0.5" />
-              </div>
-              <div class="field">
-                <label for="sn-m2">Base Drainage Coeff., <em>m<sub>2</sub></em></label>
-                <input type="number" id="sn-m2" value="1.00" step="0.05" />
-              </div>
-
-              <div class="field">
-                <label for="sn-a3">Subbase Layer Coeff., <em>a<sub>3</sub></em></label>
-                <input type="number" id="sn-a3" value="0.11" step="0.01" />
-              </div>
-              <div class="field">
-                <label for="sn-d3">Subbase Thickness, <em>D<sub>3</sub></em> (in.)</label>
-                <input type="number" id="sn-d3" value="10.0" step="0.5" />
-              </div>
-              <div class="field">
-                <label for="sn-m3">Subbase Drainage Coeff., <em>m<sub>3</sub></em></label>
-                <input type="number" id="sn-m3" value="0.90" step="0.05" />
-              </div>
-
-              <div class="field full-span">
-                <label for="sn-req">Target / Required <em>SN<sub>req</sub></em> [Optional Adequacy Check]</label>
-                <input type="number" id="sn-req" value="3.80" step="0.05" placeholder="Optional" />
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-MODULE 3C: FLEXIBLE DESIGN LIFE OR RELIABILITY -->
-          <div id="pv-panel-flex" class="pv-subpanel" style="display:none;">
-            <h3 class="sub-heading">AASHTO 1993 Flexible Pavement Performance Equation</h3>
-            <div class="form-grid">
-              <div class="field full-span">
-                <label for="flex-solve-for">Solve For</label>
-                <select id="flex-solve-for">
-                  <option value="life">Allowable ESALs (W18) &amp; Design Life (Years)</option>
-                  <option value="reliability">Reliability Level, R (%) &amp; Standard Normal Deviate (Z_R)</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="flex-sn">Structural Number, <em>SN</em></label>
-                <input type="number" id="flex-sn" value="4.20" step="0.05" />
-              </div>
-
-              <div class="field">
-                <label for="flex-mr">Subgrade Resilient Modulus, <em>M<sub>R</sub></em> (psi)</label>
-                <input type="number" id="flex-mr" value="7500" step="250" />
-              </div>
-
-              <div class="field" id="flex-r-wrap">
-                <label for="flex-r">Design Reliability, <em>R</em> (%)</label>
-                <input type="number" id="flex-r" value="95" step="0.5" min="50" max="99.99" />
-                <small>Auto-computes Z<sub>R</sub> (e.g., 95% &rarr; &minus;1.645)</small>
-              </div>
-
-              <div class="field" id="flex-w18-in-wrap" style="display:none;">
-                <label for="flex-w18-in">Design Traffic, <em>W<sub>18</sub></em> (ESALs)</label>
-                <input type="number" id="flex-w18-in" value="5000000" step="100000" />
-              </div>
-
-              <div class="field">
-                <label for="flex-so">Overall Standard Deviation, <em>S<sub>0</sub></em></label>
-                <input type="number" id="flex-so" value="0.45" step="0.01" />
-              </div>
-
-              <div class="field">
-                <label for="flex-pi">Initial Serviceability, <em>p<sub>i</sub></em></label>
-                <input type="number" id="flex-pi" value="4.2" step="0.1" />
-              </div>
-
-              <div class="field">
-                <label for="flex-pt">Terminal Serviceability, <em>p<sub>t</sub></em></label>
-                <input type="number" id="flex-pt" value="2.5" step="0.1" />
-              </div>
-
-              <div class="field" id="flex-annual-esal-wrap">
-                <label for="flex-annual-esal">Initial Annual ESALs, <em>W<sub>18,0</sub></em> (ESALs/yr) [For Years]</label>
-                <input type="number" id="flex-annual-esal" value="320000" step="10000" />
-              </div>
-
-              <div class="field" id="flex-growth-wrap">
-                <label for="flex-growth">Annual Traffic Growth Rate, <em>g</em> (%)</label>
-                <input type="number" id="flex-growth" value="3.0" step="0.1" />
-              </div>
-            </div>
-          </div>
-
-          <!-- SUB-MODULE 3D: RIGID SLAB THICKNESS -->
-          <div id="pv-panel-rigid" class="pv-subpanel" style="display:none;">
-            <h3 class="sub-heading">AASHTO 1993 Rigid (JPCP/JRCP) Slab Design</h3>
-            <div class="form-grid">
-              <div class="field">
-                <label for="rig-w18">Design Traffic, <em>W<sub>18</sub></em> (18-kip ESALs)</label>
-                <input type="number" id="rig-w18" value="8500000" step="100000" />
-              </div>
-
-              <div class="field">
-                <label for="rig-r">Design Reliability, <em>R</em> (%)</label>
-                <input type="number" id="rig-r" value="95" step="0.5" min="50" max="99.99" />
-              </div>
-
-              <div class="field">
-                <label for="rig-so">Overall Standard Deviation, <em>S<sub>0</sub></em></label>
-                <input type="number" id="rig-so" value="0.35" step="0.01" />
-              </div>
-
-              <div class="field">
-                <label for="rig-pi">Initial Serviceability, <em>p<sub>i</sub></em></label>
-                <input type="number" id="rig-pi" value="4.5" step="0.1" />
-              </div>
-
-              <div class="field">
-                <label for="rig-pt">Terminal Serviceability, <em>p<sub>t</sub></em></label>
-                <input type="number" id="rig-pt" value="2.5" step="0.1" />
-              </div>
-
-              <div class="field">
-                <label for="rig-sc">Concrete Modulus of Rupture, <em>S'<sub>c</sub></em> (psi)</label>
-                <input type="number" id="rig-sc" value="650" step="10" />
-              </div>
-
-              <div class="field">
-                <label for="rig-ec">Concrete Elastic Modulus, <em>E<sub>c</sub></em> (psi)</label>
-                <input type="number" id="rig-ec" value="4200000" step="100000" />
-              </div>
-
-              <div class="field">
-                <label for="rig-k">Modulus of Subgrade Reaction, <em>k</em> (pci)</label>
-                <input type="number" id="rig-k" value="150" step="10" />
-              </div>
-
-              <div class="field">
-                <label for="rig-j">Load Transfer Coefficient, <em>J</em></label>
-                <input type="number" id="rig-j" value="3.2" step="0.1" />
-                <small>Doweled JPCP w/ tied shoulder &approx; 2.8&ndash;3.2</small>
-              </div>
-
-              <div class="field">
-                <label for="rig-cd">Drainage Coefficient, <em>C<sub>d</sub></em></label>
-                <input type="number" id="rig-cd" value="1.00" step="0.05" />
-              </div>
-            </div>
-          </div>
-
-          <button class="btn-primary" id="btn-calc-pv">Calculate Pavement Design</button>
-        </div>
-
-        <div class="card">
-          <h2>Pavement Design Diagram, Solution &amp; Equations</h2>
-          <div id="pv-diagram-box" class="diagram-container"></div>
-          <div id="pv-results" class="results-area">
-            <p class="placeholder">Configure inputs on the left and click <strong>Calculate Pavement Design</strong>.</p>
+          <div id="vert-alerts"></div>
+          <div id="vert-results">
+            <p class="placeholder">Click <strong>Calculate Vertical Curve</strong> to view step-by-step calculations.</p>
           </div>
         </div>
       </div>
@@ -490,7 +259,10 @@
   </main>
 
   <footer class="app-footer">
-    <p>CE 3100 Fundamentals of Transportation Engineering &bull; Geometric &amp; AASHTO 1993 Pavement Design Suite</p>
+    <div class="container">
+      <p><strong>CE 3100 Final Project &mdash; Horizontal &amp; Vertical Curves</strong></p>
+      <p>Group Members: Izzy Alvarez &bull; Jenna Barakat &bull; Annika Johnson &bull; Kyndal Long &bull; Evelyn Sanjuan</p>
+    </div>
   </footer>
 
   <script src="app.js"></script>
