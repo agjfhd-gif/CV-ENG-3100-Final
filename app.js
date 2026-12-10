@@ -5,7 +5,6 @@
    Module 3: AASHTO 1993 Pavement Design (with Diagrams & Step-by-Step Solvers)
    ========================================================================== */
 
-// -------------------- TAB NAVIGATION --------------------
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -19,7 +18,6 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
-// -------------------- SHARED HELPERS --------------------
 function parseStation(raw) {
   const s = String(raw).trim();
   if (s.includes("+")) {
@@ -45,7 +43,6 @@ function fmt(num, dec = 2) {
   });
 }
 
-// AASHTO Tables (US Customary)
 const TABLE_3_1_SSD = {
   15: 80, 20: 115, 25: 155, 30: 200, 35: 250, 40: 305, 45: 360,
   50: 425, 55: 495, 60: 570, 65: 645, 70: 730, 75: 820, 80: 910,
@@ -75,9 +72,7 @@ const TABLE_3_3_K_SAG = {
   50: 96, 55: 115, 60: 136, 65: 157, 70: 181, 75: 206, 80: 231,
 };
 
-/* ==========================================================================
-   MODULE 1: HORIZONTAL CURVES
-   ========================================================================== */
+/* MODULE 1: HORIZONTAL CURVES */
 const hcModeEl = document.getElementById("hc-mode");
 const hcSsdModeEl = document.getElementById("hc-ssd-mode");
 
@@ -131,7 +126,6 @@ document.getElementById("btn-calc-hc").addEventListener("click", () => {
       V = Math.sqrt(15 * Rv * (eDec + fsUsed));
       speedNote = `V = sqrt(15 · R_v · (e + f_s)) with f_s = ${fsUsed}`;
     } else {
-      // Iterate Table 3.5 fs to find max safe speed
       let bestV = 15;
       for (const spd of Object.keys(TABLE_3_5_FS).map(Number).sort((a, b) => a - b)) {
         const fsTry = TABLE_3_5_FS[spd];
@@ -230,9 +224,7 @@ document.getElementById("btn-calc-hc").addEventListener("click", () => {
   `;
 });
 
-/* ==========================================================================
-   MODULE 2: VERTICAL CURVES
-   ========================================================================== */
+/* MODULE 2: VERTICAL CURVES */
 const vcMethodEl = document.getElementById("vc-method");
 
 vcMethodEl.addEventListener("change", () => {
@@ -274,7 +266,6 @@ document.getElementById("btn-calc-vc").addEventListener("click", () => {
     }
     extraNote = `L = A·x² / (200·Y) = ${fmt(L)} ft | Supports ${supportedV} mph (K = ${fmt(K)})`;
   } else {
-    // SSD formula
     const basis = document.getElementById("vc-ssd-basis").value;
     const tr = parseFloat(document.getElementById("vc-tr").value);
     const decel = parseFloat(document.getElementById("vc-a").value);
@@ -337,7 +328,6 @@ document.getElementById("btn-calc-vc").addEventListener("click", () => {
     pvcElev = pviElev - (G1 / 100) * (L / 2);
   }
 
-  // High / Low point
   let extRow = "";
   if ((G1 > 0 && G2 < 0) || (G1 < 0 && G2 > 0)) {
     const xExt = (-L * G1) / (G2 - G1);
@@ -380,9 +370,7 @@ document.getElementById("btn-calc-vc").addEventListener("click", () => {
   `;
 });
 
-/* ==========================================================================
-   MODULE 3: AASHTO 1993 PAVEMENT DESIGN (WITH DIAGRAMS & EQUATIONS)
-   ========================================================================== */
+/* MODULE 3: AASHTO 1993 PAVEMENT DESIGN */
 const pvModeEl = document.getElementById("pv-mode");
 const flexSolveForEl = document.getElementById("flex-solve-for");
 
@@ -393,7 +381,6 @@ function renderDefaultPavementDiagram(mode) {
       <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Axle Load Equivalency Diagram">
         <rect x="0" y="0" width="640" height="210" fill="#f8fafc" rx="6"/>
         <text x="320" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1b365d">Traffic &amp; Axle Load Equivalency (18-kip Standard ESAL)</text>
-        <!-- Standard 18-kip Single Axle -->
         <rect x="35" y="45" width="250" height="125" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
         <text x="160" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b365d">Standard Reference Axle (LEF = 1.00)</text>
         <line x1="75" y1="115" x2="245" y2="115" stroke="#334155" stroke-width="5"/>
@@ -405,7 +392,6 @@ function renderDefaultPavementDiagram(mode) {
         <polygon points="160,113 155,104 165,104" fill="#dc2626"/>
         <text x="160" y="156" text-anchor="middle" font-size="11" fill="#334155">18,000 lb (18-kip) Single Axle</text>
 
-        <!-- Mixed Truck Traffic -->
         <rect x="315" y="45" width="290" height="125" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
         <text x="460" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b365d">Design Lane Cumulative ESALs (W18)</text>
         <text x="460" y="94" text-anchor="middle" font-size="11" fill="#1e293b">W18 = (&Sigma; N_i &times; LEF_i) &times; D_D &times; D_L &times; G_f</text>
@@ -420,20 +406,14 @@ function renderDefaultPavementDiagram(mode) {
       <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flexible Pavement Cross-Section">
         <rect x="0" y="0" width="640" height="230" fill="#f8fafc" rx="6"/>
         <text x="320" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1b365d">Flexible Pavement Layer Cross-Section (SN = a1D1 + a2D2m2 + a3D3m3)</text>
-        <!-- Surface -->
         <rect x="120" y="40" width="320" height="36" fill="#334155" stroke="#1e293b"/>
         <text x="280" y="62" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">HMA Surface Course (a1, D1)</text>
-        <!-- Base -->
         <rect x="120" y="76" width="320" height="44" fill="#94a3b8" stroke="#475569"/>
         <text x="280" y="102" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Granular Base Course (a2, D2, m2)</text>
-        <!-- Subbase -->
         <rect x="120" y="120" width="320" height="48" fill="#cbd5e1" stroke="#64748b"/>
         <text x="280" y="148" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Granular Subbase Course (a3, D3, m3)</text>
-        <!-- Subgrade -->
         <rect x="120" y="168" width="320" height="42" fill="#d6c7b2" stroke="#8c7a6b"/>
         <text x="280" y="193" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3e2723">Prepared Roadbed Subgrade (M_R)</text>
-
-        <!-- Dimension Callouts -->
         <line x1="460" y1="40" x2="460" y2="76" stroke="#1b365d" stroke-width="1.5"/>
         <text x="470" y="62" font-size="11" fill="#1b365d" font-weight="600">D1 (in.)</text>
         <line x1="460" y1="76" x2="460" y2="120" stroke="#1b365d" stroke-width="1.5"/>
@@ -447,23 +427,18 @@ function renderDefaultPavementDiagram(mode) {
       <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flexible Pavement Serviceability Curve">
         <rect x="0" y="0" width="640" height="215" fill="#f8fafc" rx="6"/>
         <text x="320" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1b365d">AASHTO 1993 Flexible Pavement Performance &amp; Reliability</text>
-        <!-- Axes -->
         <line x1="80" y1="170" x2="360" y2="170" stroke="#334155" stroke-width="2"/>
         <line x1="80" y1="42" x2="80" y2="170" stroke="#334155" stroke-width="2"/>
         <text x="220" y="192" text-anchor="middle" font-size="11" fill="#334155">Cumulative Traffic Loadings (W18) / Time</text>
         <text x="34" y="108" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90, 34, 108)">PSI (p)</text>
-        <!-- p_i and p_t -->
         <line x1="80" y1="58" x2="345" y2="58" stroke="#94a3b8" stroke-dasharray="4,4"/>
         <text x="74" y="62" text-anchor="end" font-size="10.5" font-weight="600" fill="#1b365d">p_i</text>
         <line x1="80" y1="132" x2="345" y2="132" stroke="#dc2626" stroke-dasharray="4,4"/>
         <text x="74" y="136" text-anchor="end" font-size="10.5" font-weight="600" fill="#dc2626">p_t</text>
-        <!-- Performance Curve -->
         <path d="M 80 58 Q 215 68 310 132" fill="none" stroke="#2b6cb0" stroke-width="3"/>
         <circle cx="310" cy="132" r="4.5" fill="#dc2626"/>
         <line x1="310" y1="132" x2="310" y2="170" stroke="#dc2626" stroke-dasharray="3,3"/>
         <text x="310" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">W18 (Life)</text>
-
-        <!-- Summary Box -->
         <rect x="385" y="45" width="225" height="125" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
         <text x="497" y="67" text-anchor="middle" font-size="11" font-weight="700" fill="#1b365d">Key Design Inputs</text>
         <text x="497" y="90" text-anchor="middle" font-size="10.5" fill="#334155">&Delta;PSI = p_i &minus; p_t</text>
@@ -477,24 +452,16 @@ function renderDefaultPavementDiagram(mode) {
       <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rigid Pavement Slab Cross-Section">
         <rect x="0" y="0" width="640" height="220" fill="#f8fafc" rx="6"/>
         <text x="320" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1b365d">AASHTO 1993 Rigid Pavement (PCC Slab) Cross-Section</text>
-        <!-- Wheel Load -->
         <line x1="250" y1="34" x2="250" y2="62" stroke="#dc2626" stroke-width="2.5"/>
         <polygon points="250,67 245,58 255,58" fill="#dc2626"/>
         <text x="250" y="31" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">Wheel Load (W18)</text>
-
-        <!-- PCC Slab -->
         <rect x="110" y="68" width="340" height="58" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
-        <!-- Joint & Dowel -->
         <line x1="330" y1="68" x2="330" y2="126" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
         <rect x="312" y="94" width="36" height="6" rx="2" fill="#1b365d"/>
         <text x="215" y="101" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">PCC Slab (D, S'c, Ec)</text>
         <text x="392" y="88" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1b365d">Dowel / Joint (J)</text>
-
-        <!-- Subbase / Subgrade -->
         <rect x="110" y="126" width="340" height="54" fill="#d6c7b2" stroke="#8c7a6b"/>
         <text x="280" y="157" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3e2723">Subbase / Subgrade Support (k, Cd)</text>
-
-        <!-- Thickness Callout -->
         <line x1="472" y1="68" x2="472" y2="126" stroke="#1b365d" stroke-width="2"/>
         <line x1="466" y1="68" x2="478" y2="68" stroke="#1b365d" stroke-width="1.5"/>
         <line x1="466" y1="126" x2="478" y2="126" stroke="#1b365d" stroke-width="1.5"/>
@@ -520,7 +487,6 @@ flexSolveForEl.addEventListener("change", () => {
   document.getElementById("flex-growth-wrap").style.display = solveFor === "life" ? "" : "none";
 });
 
-// Axle Table Rows
 const axleTbody = document.getElementById("axle-tbody");
 
 function estimateLEF(type, loadKips) {
@@ -549,13 +515,11 @@ function addAxleRow(type = "single", load = 18, count = 500, customLef = "") {
 
 document.getElementById("btn-add-axle").addEventListener("click", () => addAxleRow("single", 18, 250, ""));
 
-// Seed default representative truck axles
 addAxleRow("single", 12, 800, "");
 addAxleRow("single", 20, 450, "");
 addAxleRow("tandem", 34, 600, "");
 addAxleRow("tridem", 48, 120, "");
 
-// Standard Normal CDF & Inverse CDF (Acklam's approximation for Reliability R <-> Z_R)
 function normalCDF(z) {
   const t = 1 / (1 + 0.2316419 * Math.abs(z));
   const d = 0.3989422804014327 * Math.exp((-z * z) / 2);
@@ -568,7 +532,6 @@ function normalCDF(z) {
 }
 
 function reliabilityToZR(R_pct) {
-  // Reliability R = P(Z >= Z_R) = 1 - Phi(Z_R) => Phi(Z_R) = 1 - R/100
   const p = Math.min(0.999999, Math.max(0.000001, 1 - R_pct / 100));
   const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
   const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
@@ -593,7 +556,6 @@ function reliabilityToZR(R_pct) {
     ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
 }
 
-// AASHTO 1993 Flexible log10(W18)
 function flexibleLogW18(SN, MR, ZR, So, pi, pt) {
   const dPSI = pi - pt;
   const term1 = ZR * So;
@@ -604,7 +566,6 @@ function flexibleLogW18(SN, MR, ZR, So, pi, pt) {
   return term1 + term2 + term3 + term4;
 }
 
-// AASHTO 1993 Rigid log10(W18)
 function rigidLogW18(D, ZR, So, pi, pt, Sc, Ec, k, J, Cd) {
   const dPSI = pi - pt;
   const term1 = ZR * So;
@@ -655,7 +616,6 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
     const Gf = Math.abs(g) < 1e-9 ? n : (Math.pow(1 + g, n) - 1) / g;
     const totalDesignEsals = initialAnnualDesignLane * Gf;
 
-    // Update Diagram with live calculated values
     diagBox.innerHTML = `
       <svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="640" height="215" fill="#f8fafc" rx="6"/>
@@ -664,23 +624,18 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
         <text x="112" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b365d">1. Two-Way Annual ESALs</text>
         <text x="112" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${fmt(initialAnnualTwoWay, 0)}</text>
         <text x="112" y="116" text-anchor="middle" font-size="9.5" fill="#64748b">ESALs / yr (Year 1)</text>
-
         <line x1="200" y1="92" x2="230" y2="92" stroke="#1b365d" stroke-width="2"/>
         <polygon points="235,92 226,87 226,97" fill="#1b365d"/>
-
         <rect x="235" y="45" width="170" height="95" rx="7" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
         <text x="320" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b365d">2. Design Lane (Dd &middot; Dl)</text>
         <text x="320" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">${fmt(initialAnnualDesignLane, 0)}</text>
         <text x="320" y="116" text-anchor="middle" font-size="9.5" fill="#64748b">Dd=${fmt(Dd * 100, 0)}%, Dl=${fmt(Dl * 100, 0)}%</text>
-
         <line x1="405" y1="92" x2="435" y2="92" stroke="#1b365d" stroke-width="2"/>
         <polygon points="440,92 431,87 431,97" fill="#1b365d"/>
-
         <rect x="440" y="45" width="175" height="95" rx="7" fill="#eff6ff" stroke="#1b365d" stroke-width="2"/>
         <text x="527" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b365d">3. Total Design W18</text>
         <text x="527" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b365d">${fmt(totalDesignEsals, 0)}</text>
         <text x="527" y="116" text-anchor="middle" font-size="9.5" fill="#1e3a8a">Gf = ${fmt(Gf, 2)} (n = ${n} yr)</text>
-
         <text x="320" y="172" text-anchor="middle" font-size="11" fill="#334155">W18 = (Initial Annual Design-Lane ESALs) &times; Gf = ${fmt(initialAnnualDesignLane, 0)} &times; ${fmt(Gf, 3)}</text>
         <text x="320" y="192" text-anchor="middle" font-size="10" fill="#5b6b82">Tip: Copy Total Design W18 directly into Sub-Modules 3 or 4.</text>
       </svg>
@@ -729,7 +684,6 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
     const snTotal = sn1 + sn2 + sn3;
     const totalThickness = d1 + d2 + d3;
 
-    // Scaled SVG cross-section
     const h1 = Math.max(26, Math.min(54, d1 * 6));
     const h2 = Math.max(30, Math.min(60, d2 * 4.5));
     const h3 = Math.max(30, Math.min(64, d3 * 4));
@@ -821,7 +775,6 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
       R = (1 - normalCDF(ZR)) * 100;
     }
 
-    // Normal Reliability Bell Curve SVG
     const zClamped = Math.max(-3.2, Math.min(3.2, ZR));
     const zPx = 320 + zClamped * 55;
     diagBox.innerHTML = `
@@ -857,7 +810,6 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
       </table>
     `;
   } else {
-    // RIGID PAVEMENT SLAB THICKNESS (D)
     const W18 = parseFloat(document.getElementById("rig-w18").value);
     const R = parseFloat(document.getElementById("rig-r").value);
     const So = parseFloat(document.getElementById("rig-so").value);
@@ -873,7 +825,6 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
     const targetLogW18 = Math.log10(W18);
     const dPSI = pi - pt;
 
-    // Bisection solver for D between 3.0 in. and 24.0 in.
     let lo = 3.0, hi = 24.0, D_calc = 10.0;
     for (let i = 0; i < 80; i++) {
       const mid = 0.5 * (lo + hi);
@@ -882,10 +833,9 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
       else hi = mid;
       D_calc = mid;
     }
-    const D_design = Math.ceil(D_calc * 2) / 2; // Round up to nearest 0.5 in.
+    const D_design = Math.ceil(D_calc * 2) / 2;
     const capAtDesign = Math.pow(10, rigidLogW18(D_design, ZR, So, pi, pt, Sc, Ec, k, J, Cd));
 
-    // Update Rigid Slab SVG with live dimensions
     const slabPx = Math.max(36, Math.min(84, D_design * 5));
     diagBox.innerHTML = `
       <svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
@@ -932,5 +882,4 @@ document.getElementById("btn-calc-pv").addEventListener("click", () => {
   }
 });
 
-// Render initial Pavement diagram on load
 renderDefaultPavementDiagram("esal");
