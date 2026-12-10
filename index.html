@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CE 3100 Highway Geometric Design Toolkit</title>
+  <title>CE 3100 Highway Geometric &amp; Pavement Design Toolkit</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="app-header">
     <div class="container">
       <h1>CE 3100 Transportation Design Toolkit</h1>
-      <p class="subtitle">Final Project: Horizontal &amp; Vertical Curve Geometric Design Calculator (US Customary Units)</p>
+      <p class="subtitle">Final Project: Horizontal Curves, Vertical Curves &amp; AASHTO Pavement Design (US Customary Units)</p>
     </div>
   </header>
 
@@ -21,6 +21,9 @@
       </button>
       <button class="tab-btn" data-tab="vertical" role="tab" aria-selected="false">
         Module 2: Vertical Curves
+      </button>
+      <button class="tab-btn" data-tab="pavement" role="tab" aria-selected="false">
+        Module 3: Pavement Design
       </button>
     </nav>
 
@@ -256,11 +259,237 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= MODULE 3: PAVEMENT DESIGN ================= -->
+    <section id="pavement" class="tab-panel" role="tabpanel">
+      <div class="grid-layout">
+        <div class="card">
+          <h2>AASHTO 1993 Pavement Design Inputs</h2>
+          <p class="help-text">Computes design ESALs (<em>W<sub>18</sub></em>) from axle counts using AASHTO Appendix D equivalency equations, flexible Structural Number (<em>SN</em>), design life / reliability, and rigid slab thickness (<em>D</em>).</p>
+
+          <form id="pave-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="p-type">Pavement Structure Type</label>
+                <select id="p-type">
+                  <option value="flexible">Flexible Pavement (HMA + Base/Subbase)</option>
+                  <option value="rigid">Rigid Pavement (JPCP / PCC Slab)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="p-life">Design Period / Life, <em>n</em> (years)</label>
+                <input type="number" id="p-life" step="1" value="20" required />
+              </div>
+            </div>
+
+            <!-- Traffic & Axle Counts -->
+            <h3 class="section-heading">1. Traffic &amp; Daily Axle Counts (Two-Way Base Year)</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="p-growth">Annual Growth Rate, <em>r</em> (%)</label>
+                <input type="number" id="p-growth" step="any" value="3.0" required />
+              </div>
+              <div class="form-group">
+                <label for="p-dd-dl">Directional (<em>D<sub>D</sub></em>) / Lane (<em>D<sub>L</sub></em>) Factors</label>
+                <div class="mini-row">
+                  <input type="number" id="p-dd" step="0.05" value="0.50" title="Directional Distribution D_D (0-1)" />
+                  <input type="number" id="p-dl" step="0.05" value="0.90" title="Lane Distribution D_L (0-1)" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Base-Year Daily Axle Groups (Two-Way Counts)</label>
+              <div id="axle-rows-container">
+                <div class="axle-row">
+                  <select class="axle-type">
+                    <option value="1" selected>Single Axle</option>
+                    <option value="2">Tandem Axle</option>
+                    <option value="3">Tridem Axle</option>
+                  </select>
+                  <input type="number" class="axle-load" step="any" value="12" placeholder="kips" title="Axle Group Load (kips)" />
+                  <input type="number" class="axle-count" step="1" value="1800" placeholder="count/day" title="Daily Passes (two-way)" />
+                  <button type="button" class="btn-icon-del" title="Remove axle row">&times;</button>
+                </div>
+                <div class="axle-row">
+                  <select class="axle-type">
+                    <option value="1" selected>Single Axle</option>
+                    <option value="2">Tandem Axle</option>
+                    <option value="3">Tridem Axle</option>
+                  </select>
+                  <input type="number" class="axle-load" step="any" value="20" placeholder="kips" title="Axle Group Load (kips)" />
+                  <input type="number" class="axle-count" step="1" value="420" placeholder="count/day" title="Daily Passes (two-way)" />
+                  <button type="button" class="btn-icon-del" title="Remove axle row">&times;</button>
+                </div>
+                <div class="axle-row">
+                  <select class="axle-type">
+                    <option value="1">Single Axle</option>
+                    <option value="2" selected>Tandem Axle</option>
+                    <option value="3">Tridem Axle</option>
+                  </select>
+                  <input type="number" class="axle-load" step="any" value="34" placeholder="kips" title="Axle Group Load (kips)" />
+                  <input type="number" class="axle-count" step="1" value="650" placeholder="count/day" title="Daily Passes (two-way)" />
+                  <button type="button" class="btn-icon-del" title="Remove axle row">&times;</button>
+                </div>
+                <div class="axle-row">
+                  <select class="axle-type">
+                    <option value="1">Single Axle</option>
+                    <option value="2">Tandem Axle</option>
+                    <option value="3" selected>Tridem Axle</option>
+                  </select>
+                  <input type="number" class="axle-load" step="any" value="48" placeholder="kips" title="Axle Group Load (kips)" />
+                  <input type="number" class="axle-count" step="1" value="140" placeholder="count/day" title="Daily Passes (two-way)" />
+                  <button type="button" class="btn-icon-del" title="Remove axle row">&times;</button>
+                </div>
+              </div>
+              <button type="button" id="add-axle-btn" class="btn-secondary">+ Add Axle Group</button>
+              <small class="hint">Columns: Axle Type | Total Group Load (kips) | Base-Year Daily Count</small>
+            </div>
+
+            <!-- Reliability & Serviceability -->
+            <h3 class="section-heading">2. Reliability &amp; Serviceability</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="p-reliability">Target Reliability, <em>R</em> (%)</label>
+                <input type="number" id="p-reliability" step="0.5" value="90" required />
+                <small class="hint">Typical: 80–99% (Z<sub>R</sub> auto-computed)</small>
+              </div>
+              <div class="form-group">
+                <label for="p-so">Overall Std. Deviation, <em>S<sub>o</sub></em></label>
+                <input type="number" id="p-so" step="0.01" value="0.45" required />
+                <small class="hint">Flexible: 0.40–0.50 | Rigid: 0.30–0.40</small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="p-po">Initial Serviceability, <em>p<sub>o</sub></em></label>
+                <input type="number" id="p-po" step="0.1" value="4.2" required />
+              </div>
+              <div class="form-group">
+                <label for="p-pt">Terminal Serviceability, <em>p<sub>t</sub></em></label>
+                <input type="number" id="p-pt" step="0.1" value="2.5" required />
+              </div>
+            </div>
+
+            <!-- Flexible Pavement Specific Inputs -->
+            <div id="p-flex-fields">
+              <h3 class="section-heading">3. Flexible Layer Structure &amp; Subgrade</h3>
+              <div class="form-group">
+                <label for="p-mr">Subgrade Resilient Modulus, <em>M<sub>R</sub></em> (psi)</label>
+                <input type="number" id="p-mr" step="100" value="7500" />
+              </div>
+
+              <div class="layer-input-card">
+                <strong>Layer 1: HMA Surface Course</strong>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="p-d1">Thickness <em>D<sub>1</sub></em> (in)</label>
+                    <input type="number" id="p-d1" step="0.25" value="5.5" />
+                  </div>
+                  <div class="form-group">
+                    <label for="p-a1">Layer Coeff. <em>a<sub>1</sub></em></label>
+                    <input type="number" id="p-a1" step="0.01" value="0.44" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="layer-input-card">
+                <strong>Layer 2: Granular / Treated Base</strong>
+                <div class="mini-row-3">
+                  <div class="form-group">
+                    <label for="p-d2"><em>D<sub>2</sub></em> (in)</label>
+                    <input type="number" id="p-d2" step="0.5" value="8.0" />
+                  </div>
+                  <div class="form-group">
+                    <label for="p-a2">Coeff. <em>a<sub>2</sub></em></label>
+                    <input type="number" id="p-a2" step="0.01" value="0.14" />
+                  </div>
+                  <div class="form-group">
+                    <label for="p-m2">Drain <em>m<sub>2</sub></em></label>
+                    <input type="number" id="p-m2" step="0.05" value="1.00" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="layer-input-card">
+                <strong>Layer 3: Granular Subbase (Optional: set D<sub>3</sub>=0)</strong>
+                <div class="mini-row-3">
+                  <div class="form-group">
+                    <label for="p-d3"><em>D<sub>3</sub></em> (in)</label>
+                    <input type="number" id="p-d3" step="0.5" value="10.0" />
+                  </div>
+                  <div class="form-group">
+                    <label for="p-a3">Coeff. <em>a<sub>3</sub></em></label>
+                    <input type="number" id="p-a3" step="0.01" value="0.11" />
+                  </div>
+                  <div class="form-group">
+                    <label for="p-m3">Drain <em>m<sub>3</sub></em></label>
+                    <input type="number" id="p-m3" step="0.05" value="1.00" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rigid Pavement Specific Inputs -->
+            <div id="p-rigid-fields" style="display: none;">
+              <h3 class="section-heading">3. Rigid Slab &amp; Subbase Properties</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="p-k">Effective Modulus of Subgrade Reaction, <em>k</em> (pci)</label>
+                  <input type="number" id="p-k" step="5" value="150" />
+                </div>
+                <div class="form-group">
+                  <label for="p-sc">Concrete Modulus of Rupture, <em>S'<sub>c</sub></em> (psi)</label>
+                  <input type="number" id="p-sc" step="10" value="650" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="p-ec">Concrete Elastic Modulus, <em>E<sub>c</sub></em> (psi)</label>
+                  <input type="number" id="p-ec" step="100000" value="4200000" />
+                </div>
+                <div class="form-group">
+                  <label for="p-j">Load Transfer Coefficient, <em>J</em></label>
+                  <input type="number" id="p-j" step="0.1" value="2.8" />
+                  <small class="hint">Doweled w/ tied shoulder: 2.5–3.1</small>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="p-cd">Drainage Coefficient, <em>C<sub>d</sub></em></label>
+                  <input type="number" id="p-cd" step="0.05" value="1.00" />
+                </div>
+                <div class="form-group">
+                  <label for="p-d-trial">Trial PCC Slab Thickness, <em>D<sub>trial</sub></em> (in)</label>
+                  <input type="number" id="p-d-trial" step="0.5" value="10.0" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="p-rigid-base">Subbase Layer Thickness under Slab (in)</label>
+                <input type="number" id="p-rigid-base" step="0.5" value="6.0" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Calculate Pavement Design</button>
+          </form>
+        </div>
+
+        <div class="card results-card">
+          <h2>AASHTO 1993 Pavement Design Results &amp; Section Diagram</h2>
+          <div id="pave-alerts"></div>
+          <div id="pave-diagram-container"></div>
+          <div id="pave-results">
+            <p class="placeholder">Configure traffic axle counts and layer properties, then click <strong>Calculate Pavement Design</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
     <div class="container">
-      <p><strong>CE 3100 Final Project &mdash; Horizontal &amp; Vertical Curves</strong></p>
+      <p><strong>CE 3100 Final Project &mdash; Horizontal Curves, Vertical Curves &amp; Pavement Design</strong></p>
       <p>Group Members: Izzy Alvarez &bull; Jenna Barakat &bull; Annika Johnson &bull; Kyndal Long &bull; Evelyn Sanjuan</p>
     </div>
   </footer>

@@ -293,3 +293,85 @@ table.results-table tr:nth-child(even) td {
   color: var(--muted);
   font-size: 0.84rem;
 }
+
+/* --- Module 3: Pavement Design Additions --- */
+.axle-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.85fr 0.95fr 32px;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+  align-items: center;
+}
+
+.btn-icon-del {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  border-radius: 5px;
+  height: 36px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-icon-del:hover {
+  background: #fecaca;
+}
+
+.btn-secondary {
+  background: #eff6ff;
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  border-radius: 5px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.2rem;
+}
+
+.btn-secondary:hover {
+  background: #dbeafe;
+}
+
+.layer-input-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.layer-input-card strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--primary);
+  margin-bottom: 0.45rem;
+}
+
+.layer-input-card .form-group {
+  margin-bottom: 0;
+}
+
+.mini-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.diagram-wrapper {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.diagram-wrapper svg {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
